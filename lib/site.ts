@@ -144,8 +144,8 @@ export const site: SiteConfig = {
   url: process.env.SITE_URL ?? 'https://www.mawrestlingbelts.com',
 
   // Supplied by the client. wa.me requires digits only — no +, spaces or
-  // dashes — so this is stored in link form. Displayed as +92 302 4057417.
-  whatsapp: '923024057417',
+  // dashes — so this is stored in link form. Displayed as +92 333 6915409.
+  whatsapp: '923336915409',
   // Public contact address. Distinct from paypalManual.email, which is the
   // account that receives payment and must never be published.
   email: 'mawrestlingbelts@gmail.com',
