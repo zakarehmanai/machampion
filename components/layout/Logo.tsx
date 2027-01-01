@@ -10,11 +10,17 @@ import Link from 'next/link';
  * embroidery, stamping or an embossed box.
  */
 
-export function PlateMark({ className = '' }: { className?: string }) {
+/**
+ * `id` names the gradient. The mark is drawn twice on every page, and two
+ * elements with one id is invalid: if the first copy is hidden, the second can
+ * lose its gold.
+ */
+export function PlateMark({ className = '', id = 'header' }: { className?: string; id?: string }) {
+  const gold = `ma-plate-gold-${id}`;
   return (
-    <svg viewBox="0 0 48 48" className={className} role="img" aria-label="M.A Champions Belts plate mark">
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
       <defs>
-        <linearGradient id="ma-plate-gold" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={gold} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="var(--color-gold-lo)" />
           <stop offset="32%" stopColor="var(--color-gold)" />
           <stop offset="52%" stopColor="var(--color-gold-hi)" />
@@ -26,7 +32,7 @@ export function PlateMark({ className = '' }: { className?: string }) {
       {/* Outer plate: scalloped shoulders tapering to a point. */}
       <path
         d="M24 2.5c5.2 0 9.1 1.4 12.4 2.6 2.6 1 5 1.3 7.1 1.1.6 2.4.9 5 .9 7.7 0 12.6-7.4 24.1-20.4 31.6a1 1 0 0 1-1 0C10 38 2.6 26.5 2.6 13.9c0-2.7.3-5.3.9-7.7 2.1.2 4.5-.1 7.1-1.1C13.9 3.9 18.8 2.5 24 2.5Z"
-        fill="url(#ma-plate-gold)"
+        fill={`url(#${gold})`}
       />
 
       {/* Inner field, so the monogram sits on plate rather than on gold. */}
@@ -63,17 +69,21 @@ export function PlateMark({ className = '' }: { className?: string }) {
   );
 }
 
-export default function Logo({ compact = false }: { compact?: boolean }) {
+interface LogoProps {
+  compact?: boolean;
+  id?: string;
+  /** In the header: on the very smallest phones the name gives way to the icons. */
+  yields?: boolean;
+}
+
+export default function Logo({ compact = false, id, yields = false }: LogoProps) {
   return (
-    <Link
-      href="/"
-      className="group flex shrink-0 items-center gap-2.5"
-      aria-label="M.A Champions Belts — home"
-    >
+    <Link href="/" className="group flex shrink-0 items-center gap-2.5">
       <PlateMark
+        id={id}
         className={`shrink-0 transition-all duration-300 ${compact ? 'h-9 w-9' : 'h-11 w-11'}`}
       />
-      <span className="flex flex-col leading-none">
+      <span className={`flex flex-col leading-none ${yields ? 'max-[359px]:sr-only' : ''}`}>
         <span
           className={`font-display uppercase tracking-wide text-ink transition-all duration-300 ${
             compact ? 'text-sm' : 'text-base'
@@ -85,6 +95,7 @@ export default function Logo({ compact = false }: { compact?: boolean }) {
           Belts
         </span>
       </span>
+      <span className="sr-only">home page</span>
     </Link>
   );
 }

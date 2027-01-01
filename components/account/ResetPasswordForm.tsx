@@ -49,7 +49,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
   };
 
   const field =
-    'w-full rounded-[--radius-plate] border border-subtle/25 bg-canvas px-4 py-2.5 font-body text-sm text-ink focus:border-primary focus:outline-none';
+    'w-full rounded-plate border border-subtle/25 bg-canvas px-4 py-2.5 font-body text-sm text-ink focus:border-primary focus:outline-none';
   const label =
     'mb-1.5 block font-body text-2xs font-semibold uppercase tracking-[0.2em] text-subtle';
 
@@ -67,14 +67,14 @@ export default function ResetPasswordForm({ token }: { token: string }) {
 
   if (done) {
     return (
-      <div role="status" className="max-w-md rounded-[--radius-plate] border border-line p-5">
+      <div role="status" className="max-w-md rounded-plate border border-line p-5">
         <p className="font-display text-2xl text-ink">Password updated</p>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           You are signed in. That reset link has been used up and will not work again.
         </p>
         <Link
           href="/account"
-          className="mt-5 inline-block rounded-[--radius-plate] bg-primary px-6 py-3 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover"
+          className="mt-5 inline-block rounded-plate bg-primary px-6 py-3 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover"
         >
           Go to your account
         </Link>
@@ -134,7 +134,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
       <button
         type="submit"
         disabled={busy || !password || !confirm}
-        className="mt-5 w-full rounded-[--radius-plate] bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
+        className="mt-5 w-full rounded-plate bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
       >
         {busy ? 'Saving…' : 'Set new password'}
       </button>

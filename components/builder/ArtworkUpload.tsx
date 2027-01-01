@@ -1,118 +1,124 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import type { ArtworkMeta } from '@/lib/builder';
+import { useId, useRef, useState } from 'react';
+import { MAX_DESIGN_BYTES } from '@/lib/customOrder';
+import { prepareImageForUpload } from '@/lib/prepareImage';
 
-const ACCEPT = ['image/png', 'image/jpeg', 'image/svg+xml', 'application/pdf'];
-const MAX_BYTES = 8 * 1024 * 1024;
+/** What the server accepts, whatever the file is called. */
+const ACCEPTED = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml', 'application/pdf'];
 
-interface Props {
-  artwork: ArtworkMeta | null;
-  onChange: (artwork: ArtworkMeta | null) => void;
-}
+/** Large enough to trace fine lettering from, small enough to send. */
+const MAX_EDGE = 3000;
 
 const prettySize = (bytes: number) =>
-  bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
-export default function ArtworkUpload({ artwork, onChange }: Props) {
-  const [dragging, setDragging] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+interface Props {
+  /** Name and size of the attached file, or null. */
+  value: { name: string; size: number; previewUrl?: string } | null;
+  onChange: (file: File | null, previewUrl?: string) => void;
+}
+
+/**
+ * Attach one logo, sketch or photo.
+ *
+ * Phone photos are made smaller in the browser first, so a 12 MB picture goes
+ * through instead of being refused.
+ */
+export default function ArtworkUpload({ value, onChange }: Props) {
+  const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
-  const accept = (file: File) => {
-    setError(null);
-
-    if (!ACCEPT.includes(file.type)) {
-      setError('That file type is not supported. Use PNG, JPG, SVG or PDF.');
-      return;
+  const accept = async (original: File) => {
+    setError('');
+    setBusy(true);
+    try {
+      const file = await prepareImageForUpload(original, { maxEdge: MAX_EDGE });
+      if (!ACCEPTED.includes(file.type)) {
+        setError('We cannot open that kind of file. Please use a JPG, PNG or PDF.');
+        return;
+      }
+      if (file.size > MAX_DESIGN_BYTES) {
+        setError(
+          `That file is ${prettySize(file.size)} and the limit here is 4 MB. Send your request without it, then send us the file on WhatsApp.`
+        );
+        return;
+      }
+      onChange(file, file.type === 'application/pdf' ? undefined : URL.createObjectURL(file));
+    } finally {
+      setBusy(false);
+      // Lets the same file be picked again after it was removed.
+      if (inputRef.current) inputRef.current.value = '';
     }
-    if (file.size > MAX_BYTES) {
-      setError(`That file is ${prettySize(file.size)}. The limit is 8 MB.`);
-      return;
-    }
-
-    // Object URLs keep large files out of React state and off the main thread.
-    // PDFs get no preview — the belt preview only renders raster/vector images.
-    const previewUrl = file.type === 'application/pdf' ? undefined : URL.createObjectURL(file);
-
-    onChange({ name: file.name, type: file.type, size: file.size, previewUrl });
-  };
-
-  const onDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setDragging(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file) accept(file);
   };
 
   return (
     <div>
-      <div
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
+      <input
+        ref={inputRef}
+        id={inputId}
+        type="file"
+        accept="image/*,application/pdf,.svg"
+        className="peer sr-only"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) void accept(file);
         }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={onDrop}
-        className={`rounded-[--radius-plate] border-2 border-dashed p-8 text-center transition-colors ${
-          dragging ? 'border-primary bg-primary/5' : 'border-subtle/30'
-        }`}
-      >
-        <p className="font-body text-sm font-semibold text-ink">
-          Drag your artwork here
-        </p>
-        <p className="mt-1.5 text-2xs text-muted">PNG, JPG, SVG or PDF · up to 8 MB</p>
+      />
 
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="mt-5 rounded-[--radius-plate] border border-subtle/40 px-5 py-2.5 font-body text-xs font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:border-primary hover:text-link"
-        >
-          Choose a file
-        </button>
-
-        <input
-          ref={inputRef}
-          type="file"
-          accept={ACCEPT.join(',')}
-          className="sr-only"
-          aria-label="Upload your artwork"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) accept(file);
-          }}
-        />
-      </div>
-
-      {error && (
-        <p role="alert" className="mt-3 text-sm text-link">
-          {error}
-        </p>
-      )}
-
-      {artwork && (
-        <div className="mt-4 flex items-center justify-between gap-4 rounded-[--radius-plate] border border-subtle/25 bg-surface px-4 py-3">
-          <div className="min-w-0">
-            <p className="truncate font-body text-sm font-semibold text-ink">{artwork.name}</p>
-            <p className="text-2xs text-muted">
-              {prettySize(artwork.size)}
-              {artwork.type === 'application/pdf' && ' · PDF, no on-screen preview'}
-            </p>
-          </div>
+      {value ? (
+        <div className="flex items-center gap-4 rounded-plate border border-subtle/40 bg-surface p-3">
+          {value.previewUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- a file in this tab, not an address
+            <img src={value.previewUrl} alt="" className="h-16 w-16 shrink-0 rounded-plate bg-canvas object-contain" />
+          ) : (
+            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-plate bg-canvas text-sm text-subtle">File</span>
+          )}
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold text-ink">{value.name}</span>
+            <span className="block text-sm text-muted">{prettySize(value.size)}</span>
+          </span>
           <button
             type="button"
-            onClick={() => onChange(null)}
-            className="shrink-0 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-link hover:text-link-hover"
+            onClick={() => {
+              if (value.previewUrl) URL.revokeObjectURL(value.previewUrl);
+              setError('');
+              onChange(null);
+            }}
+            className="min-h-11 shrink-0 px-2 text-sm font-semibold text-link hover:text-link-hover"
           >
             Remove
           </button>
         </div>
+      ) : (
+        <label
+          htmlFor={inputId}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            const file = e.dataTransfer.files?.[0];
+            if (file) void accept(file);
+          }}
+          className={`flex cursor-pointer flex-col items-center rounded-plate border-2 border-dashed px-4 py-8 text-center transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus ${
+            dragging ? 'border-primary bg-primary/5' : 'border-subtle/40 bg-surface hover:border-primary'
+          }`}
+        >
+          <span className="text-base font-semibold text-ink">
+            {busy ? 'Getting your file ready…' : 'Choose a logo, sketch or photo'}
+          </span>
+          <span className="mt-1 text-sm text-muted">JPG, PNG, SVG or PDF. Large photos are made smaller for you.</span>
+        </label>
       )}
 
-      <p className="mt-4 text-2xs leading-relaxed text-muted">
-        No artwork? Leave this blank — our team can draw the plates from a description, a
-        photo or a rough sketch once you send the quote request.
-      </p>
+      {error && <p role="alert" className="mt-3 text-sm leading-relaxed text-link">{error}</p>}
     </div>
   );
 }

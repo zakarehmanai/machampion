@@ -1,160 +1,200 @@
 'use client';
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { site, whatsAppHref, mailtoHref } from '@/lib/site';
+import { useRef, useState } from 'react';
+import { whatsAppHref, mailtoHref } from '@/lib/site';
+import { markActive, newClientId, openSupport } from '@/lib/support/client';
 import { WhatsAppIcon } from '@/components/ui/Icons';
 
 interface Props {
+  /** First line of a WhatsApp or email message, so we know which page it came from. */
   subject: string;
-  /** Extra leading field, e.g. an order number on /track-order. */
-  referenceLabel?: string;
+  /** False when the support inbox is not set up: only WhatsApp and email are offered. */
+  chat: boolean;
   messageLabel?: string;
   messagePlaceholder?: string;
+  topic?: 'product' | 'existing' | 'other';
 }
 
+type State = { kind: 'idle' | 'sending' | 'sent' } | { kind: 'error'; message: string };
+
+const FIELD =
+  'w-full rounded-plate border border-subtle/40 bg-surface px-4 py-3 font-body text-base text-ink placeholder:text-subtle/70 focus:border-primary focus:outline-none';
+const LABEL = 'mb-1.5 block font-body text-sm font-semibold text-ink';
+
 /**
- * Contact form without a backend.
+ * Sends a message to the support inbox in the admin panel.
  *
- * v1 has no server to post to, so rather than a form that silently discards
- * submissions, this composes a real message and hands it to whichever channel
- * is configured. If none is, it offers copy-to-clipboard and routes on — the
- * visitor's typing is never thrown away.
+ * The form used to only build a WhatsApp or email link. Anyone without
+ * WhatsApp, or reading on a computer with no mail program set up, pressed the
+ * button and nothing was sent. WhatsApp and email stay as alternatives.
  *
- * TODO (Phase 5/6): add `app/api/contact/route.ts` and post to it. Keep this
- * component's fields identical so nothing visible changes.
+ * The message starts a support conversation, so the answer shows up in the
+ * chat on this site, and nothing depends on an email arriving.
  */
 export default function ContactForm({
   subject,
-  referenceLabel,
+  chat,
   messageLabel = 'Message',
-  messagePlaceholder = 'Tell us what you are after…',
+  messagePlaceholder = 'What would you like to know?',
+  topic = 'product',
 }: Props) {
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [reference, setReference] = useState('');
+  const [contact, setContact] = useState('');
   const [message, setMessage] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [state, setState] = useState<State>({ kind: 'idle' });
+  // The same id on a retry, so a slow first attempt is not delivered twice.
+  const clientId = useRef<string | null>(null);
 
-  const bodyLines: string[] = [subject, ''];
-  if (name) bodyLines.push(`Name: ${name}`);
-  if (email) bodyLines.push(`Email: ${email}`);
-  if (reference && referenceLabel) bodyLines.push(`${referenceLabel}: ${reference}`);
-  bodyLines.push('', message);
-  const body = bodyLines.join('\n');
-
-  const wa = whatsAppHref(body);
+  const details = [name && `Name: ${name}`, contact && `Contact: ${contact}`].filter(Boolean);
+  const text = [subject, '', ...details, '', message].join('\n');
+  const wa = whatsAppHref(text);
   const mail = mailtoHref(subject);
-  const mailWithBody = mail ? `${mail}&body=${encodeURIComponent(body)}` : null;
-  const noChannel = !wa && !mailWithBody;
+  const mailWithText = mail ? `${mail}&body=${encodeURIComponent(text)}` : null;
 
-  const copy = async () => {
+  const send = async () => {
+    if (state.kind === 'sending') return;
+    setState({ kind: 'sending' });
+    clientId.current ??= newClientId();
+
     try {
-      await navigator.clipboard.writeText(body);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
+      const res = await fetch('/api/support/conversations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, contact, message, topic, clientId: clientId.current }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setState({ kind: 'error', message: data.error ?? 'Your message was not sent. Please try again.' });
+        return;
+      }
+      clientId.current = null;
+      markActive();
+      setMessage('');
+      setState({ kind: 'sent' });
     } catch {
-      setCopied(false);
+      setState({ kind: 'error', message: 'We could not reach the server. Check your connection and try again.' });
     }
   };
 
-  const field =
-    'w-full rounded-[--radius-plate] border border-subtle/25 bg-canvas px-4 py-3 font-body text-sm text-ink placeholder:text-subtle/60 focus:border-primary focus:outline-none';
-  const label =
-    'mb-2 block font-body text-2xs font-semibold uppercase tracking-[0.2em] text-subtle';
+  if (state.kind === 'sent') {
+    return (
+      <div role="status" className="border-plate max-w-xl rounded-plate bg-surface p-6 sm:p-8">
+        <h2 className="text-2xl text-ink">Message sent</h2>
+        <p className="mt-3 text-base leading-relaxed text-muted">
+          We have it. Our reply will appear in the chat on this website, so come back on this same
+          device to read it.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => openSupport()}
+            className="rounded-plate bg-primary px-6 py-3 font-display text-sm uppercase tracking-wide text-on-primary hover:bg-primary-hover"
+          >
+            Open the chat
+          </button>
+          <button
+            type="button"
+            onClick={() => setState({ kind: 'idle' })}
+            className="rounded-plate border border-subtle/40 px-6 py-3 font-display text-sm uppercase tracking-wide text-ink hover:border-primary hover:text-link"
+          >
+            Send another message
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form
-      onSubmit={(e) => e.preventDefault()}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (chat) void send();
+      }}
       className="flex max-w-xl flex-col gap-5"
       aria-label={subject}
     >
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="cf-name" className={label}>
-            Your name
-          </label>
-          <input id="cf-name" type="text" value={name} onChange={(e) => setName(e.target.value)} className={field} />
+          <label htmlFor="cf-name" className={LABEL}>Your name</label>
+          <input
+            id="cf-name"
+            type="text"
+            required
+            maxLength={80}
+            autoComplete="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className={FIELD}
+          />
         </div>
         <div>
-          <label htmlFor="cf-email" className={label}>
-            Your email
+          <label htmlFor="cf-contact" className={LABEL}>
+            Email or phone <span className="font-normal text-subtle">(optional)</span>
           </label>
-          <input id="cf-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+          <input
+            id="cf-contact"
+            type="text"
+            maxLength={120}
+            autoComplete="email"
+            value={contact}
+            onChange={(e) => setContact(e.target.value)}
+            className={FIELD}
+          />
         </div>
       </div>
 
-      {referenceLabel && (
-        <div>
-          <label htmlFor="cf-ref" className={label}>
-            {referenceLabel}
-          </label>
-          <input id="cf-ref" type="text" value={reference} onChange={(e) => setReference(e.target.value)} className={field} />
-        </div>
-      )}
-
       <div>
-        <label htmlFor="cf-message" className={label}>
-          {messageLabel}
-        </label>
+        <label htmlFor="cf-message" className={LABEL}>{messageLabel}</label>
         <textarea
           id="cf-message"
           rows={5}
+          required
+          minLength={2}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder={messagePlaceholder}
-          className={field}
+          className={FIELD}
         />
       </div>
 
-      <div className="flex flex-col gap-3">
-        {wa && (
-          <a
-            href={wa}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex w-full items-center justify-center gap-2.5 rounded-[--radius-plate] bg-primary px-7 py-4 font-display text-base uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover"
-          >
-            <WhatsAppIcon className="h-5 w-5" />
-            Send on WhatsApp
-          </a>
-        )}
-
-        {mailWithBody && (
-          <a
-            href={mailWithBody}
-            className="inline-flex w-full items-center justify-center rounded-[--radius-plate] border border-subtle/40 px-7 py-4 font-display text-base uppercase tracking-wide text-ink transition-colors hover:border-primary hover:text-link"
-          >
-            Send by email
-          </a>
-        )}
-
-        {noChannel && (
-          <>
-            <button
-              type="button"
-              onClick={copy}
-              className="w-full rounded-[--radius-plate] bg-primary px-7 py-4 font-display text-base uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover"
-            >
-              {copied ? 'Copied' : 'Copy my message'}
-            </button>
-            <p className="text-2xs leading-relaxed text-muted">
-              {/* Honest about the gap rather than pretending to send. */}
-              Our contact inbox and WhatsApp line are being connected. Copy your message above
-              and it is ready to paste and send the moment they go live — or reach us through{' '}
-              <Link href="/build" className="text-link hover:text-link-hover">
-                the Belt Builder
-              </Link>
-              .
-            </p>
-          </>
-        )}
-      </div>
-
-      {site.shipping.freeTo.length > 0 && (
-        <p className="text-2xs uppercase tracking-[0.14em] text-subtle">
-          Free shipping to {site.shipping.freeTo.join(', ')}
+      {state.kind === 'error' && (
+        <p role="alert" className="rounded-plate border border-primary/40 bg-primary/5 px-4 py-3 text-sm text-ink">
+          {state.message} You can also send it on WhatsApp or by email below.
         </p>
+      )}
+
+      {chat && (
+        <button
+          type="submit"
+          disabled={state.kind === 'sending'}
+          className="w-full rounded-plate bg-primary px-7 py-4 font-display text-base uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-60"
+        >
+          {state.kind === 'sending' ? 'Sending…' : 'Send message'}
+        </button>
+      )}
+
+      {(wa || mailWithText) && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {wa && (
+            <a
+              href={wa}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2.5 rounded-plate border border-subtle/40 px-5 py-3 font-display text-sm uppercase tracking-wide text-ink transition-colors hover:border-primary hover:text-link"
+            >
+              <WhatsAppIcon className="h-5 w-5" />
+              Send on WhatsApp
+            </a>
+          )}
+          {mailWithText && (
+            <a
+              href={mailWithText}
+              className="inline-flex items-center justify-center rounded-plate border border-subtle/40 px-5 py-3 font-display text-sm uppercase tracking-wide text-ink transition-colors hover:border-primary hover:text-link"
+            >
+              Send by email
+            </a>
+          )}
+        </div>
       )}
     </form>
   );

@@ -2,7 +2,7 @@ import { formatPrice } from '@/lib/format';
 import type { ResolvedPrice } from '@/lib/pricing';
 
 interface Props {
-  price: ResolvedPrice;
+  price: Omit<ResolvedPrice, 'variant'>;
   size?: 'sm' | 'md' | 'lg';
   /** Show the "-13%" chip beside the price. */
   showBadge?: boolean;
@@ -40,15 +40,20 @@ export default function PriceDisplay({
   return (
     <p className={`flex flex-wrap items-baseline gap-x-2.5 gap-y-1 ${className}`}>
       {original !== null && discountPercent !== null && (
-        <span className={`${WAS[size]} text-subtle line-through`}>
+        <s className={`${WAS[size]} text-subtle`}>
+          {/* A screen reader says both prices, not the line through the first. */}
+          <span className="sr-only">Before: </span>
           {formatPrice(original, currency)}
-        </span>
+        </s>
       )}
 
-      <span className={`${CURRENT[size]} text-plated`}>{formatPrice(current, currency)}</span>
+      <span className={`${CURRENT[size]} text-plated`}>
+        {original !== null && <span className="sr-only">Now: </span>}
+        {formatPrice(current, currency)}
+      </span>
 
       {showBadge && discountPercent !== null && (
-        <span className="rounded-[--radius-plate] bg-primary px-2 py-0.5 font-body text-2xs font-bold uppercase tracking-wider text-on-primary">
+        <span className="rounded-plate bg-primary px-2 py-0.5 font-body text-2xs font-bold uppercase tracking-wider text-on-primary">
           {discountPercent}% off
         </span>
       )}

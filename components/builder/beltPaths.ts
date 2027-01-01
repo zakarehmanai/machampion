@@ -7,7 +7,7 @@
  * is how real belts are made: the sides echo the centre.
  */
 
-import type { LeatherId, PlateMaterialId, SilhouetteId, StitchId } from '@/lib/builder';
+import type { LeatherId, PlateCount, SilhouetteId, StitchId } from '@/lib/builder';
 
 export const SILHOUETTE_PATHS: Record<SilhouetteId, string> = {
   'classic-oval':
@@ -36,7 +36,7 @@ export interface GradientStop {
  * Metal finishes. Each is a raking gradient rather than a flat fill, because
  * a plate never reads as one colour — it catches light across its face.
  */
-export const PLATE_GRADIENTS: Record<PlateMaterialId, GradientStop[]> = {
+export const PLATE_GRADIENTS: Record<'brass' | 'silver' | 'gold' | 'cnc', GradientStop[]> = {
   brass: [
     { offset: '0%', color: '#6b4f1c' },
     { offset: '22%', color: '#a8802c' },
@@ -44,14 +44,14 @@ export const PLATE_GRADIENTS: Record<PlateMaterialId, GradientStop[]> = {
     { offset: '68%', color: '#a8802c' },
     { offset: '100%', color: '#6b4f1c' },
   ],
-  zinc: [
+  silver: [
     { offset: '0%', color: '#6f767c' },
     { offset: '22%', color: '#a8aeb4' },
     { offset: '46%', color: '#e2e6e9' },
     { offset: '68%', color: '#a8aeb4' },
     { offset: '100%', color: '#6f767c' },
   ],
-  '24k-gold': [
+  gold: [
     { offset: '0%', color: '#7e5512' },
     { offset: '20%', color: '#c9962e' },
     { offset: '45%', color: '#f4dc94' },
@@ -104,9 +104,27 @@ export function stitchColour(stitch: StitchId, leather: LeatherId): string {
   return STITCH_HEX[stitch];
 }
 
-/** Where side plates sit, as x-offsets from centre, per plate count. */
-export function sidePlateOffsets(count: 1 | 3 | 5): number[] {
-  if (count === 1) return [];
-  if (count === 3) return [-215, 215];
-  return [-195, 195, -370, 370];
+/** How much bigger the centre plate is drawn than the path itself. */
+export const CENTRE_SCALE = 1.12;
+
+/** Half the width of each outline, so side plates can sit beside it without touching. */
+const HALF_WIDTH: Record<SilhouetteId, number> = {
+  'classic-oval': 101,
+  winged: 118,
+  'domed-globe': 94,
+  'modern-faceted': 102,
+  'boxing-round': 88,
+  fantasy: 104,
+};
+
+/** Size of the side plates and where each one sits, measured from the centre. */
+export function sidePlates(count: PlateCount, silhouette: SilhouetteId): { scale: number; offsets: number[] } {
+  const perSide = (count - 1) / 2;
+  const half = HALF_WIDTH[silhouette];
+  const scale = perSide === 3 ? 0.36 : 0.42;
+  const gap = [0, 40, 16, 9][perSide]!;
+  const first = CENTRE_SCALE * half + gap + scale * half;
+  const step = 2 * scale * half + gap;
+  const right = Array.from({ length: perSide }, (_, i) => first + i * step);
+  return { scale, offsets: right.flatMap((x) => [-x, x]) };
 }

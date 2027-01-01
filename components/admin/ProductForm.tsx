@@ -3,11 +3,12 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import type { Product, ProductVariant } from '@/lib/types';
+import type { Product, ProductImage, ProductSpecs, ProductVariant } from '@/lib/types';
 import { formatPrice } from '@/lib/format';
 import { discountPercent } from '@/lib/pricing';
 import { DEFAULT_VARIANT_LABEL } from '@/lib/buildLadder';
-import ImageUploader, { type EditableImage } from './ImageUploader';
+import { SPEC_FIELDS, cleanSpecs } from '@/lib/specs';
+import ImageUploader from './ImageUploader';
 import VariantEditor from './VariantEditor';
 import { COLLECTION_TAGS, isCollectionTag } from '@/lib/collectionTags';
 
@@ -35,7 +36,7 @@ const CATEGORIES = [
 ] as const;
 
 const field =
-  'w-full rounded-[--radius-plate] border border-subtle/25 bg-canvas px-4 py-2.5 font-body text-sm text-ink placeholder:text-subtle/60 focus:border-primary focus:outline-none';
+  'w-full rounded-plate border border-subtle/25 bg-canvas px-4 py-2.5 font-body text-sm text-ink placeholder:text-subtle/60 focus:border-primary focus:outline-none';
 const label =
   'mb-1.5 block font-body text-2xs font-semibold uppercase tracking-[0.2em] text-subtle';
 
@@ -66,9 +67,10 @@ export default function ProductForm({ product }: { product: Product | null }) {
   const [inStock, setInStock] = useState(product?.inStock ?? true);
   const [featured, setFeatured] = useState(product?.featured ?? false);
   const [shopVisible, setShopVisible] = useState(product?.visibility?.shop ?? true);
-  const [images, setImages] = useState<EditableImage[]>(
-    (product?.images ?? []).map((i) => ({ src: i.src, alt: i.alt }))
-  );
+  const [customGallery, setCustomGallery] = useState(product?.visibility?.customGallery ?? false);
+  const [images, setImages] = useState<ProductImage[]>(product?.images ?? []);
+  // Cleaned first, so old "TODO: confirm" notes do not show up as if they were facts.
+  const [specs, setSpecs] = useState<ProductSpecs>(cleanSpecs(product?.specs));
   const [variants, setVariants] = useState<ProductVariant[]>(product?.variants ?? []);
   const [variantLabel, setVariantLabel] = useState(product?.variantLabel ?? '');
 
@@ -100,10 +102,13 @@ export default function ProductForm({ product }: { product: Product | null }) {
           inStock,
           featured,
           shopVisible,
+          customGallery,
+          // Not editable here, but sent back so that saving does not clear it.
+          salePrice: product?.salePrice ?? null,
           images,
           variants,
           variantLabel: variantLabel.trim() || DEFAULT_VARIANT_LABEL,
-          specs: product?.specs ?? {},
+          specs,
           currency: product?.currency ?? 'USD',
         }),
       });
@@ -131,7 +136,7 @@ export default function ProductForm({ product }: { product: Product | null }) {
       }}
       className="flex flex-col gap-8"
     >
-      <section className="rounded-[--radius-plate] border border-line p-5">
+      <section className="rounded-plate border border-line p-5">
         <div className="grid gap-4">
           <div>
             <label htmlFor="p-name" className={label}>
@@ -160,6 +165,10 @@ export default function ProductForm({ product }: { product: Product | null }) {
               onChange={(e) => setShort(e.target.value)}
               className={field}
             />
+            <p className="mt-1.5 text-xs leading-relaxed text-muted">
+              One or two sentences about this belt only: the plate design, the strap and the finish.
+              Search engines often show it under the link.
+            </p>
           </div>
 
           <div>
@@ -173,12 +182,16 @@ export default function ProductForm({ product }: { product: Product | null }) {
               onChange={(e) => setDescription(e.target.value)}
               className={field}
             />
+            <p className="mt-1.5 text-xs leading-relaxed text-muted">
+              Write what you can see on this belt. Copying a description from another belt makes it
+              harder for both to appear in Google. Leave an empty line between paragraphs.
+            </p>
           </div>
         </div>
       </section>
 
       {/* Pricing */}
-      <section className="rounded-[--radius-plate] border border-line p-5">
+      <section className="rounded-plate border border-line p-5">
         <h2 className="mb-4 font-body text-sm font-semibold uppercase tracking-wide text-ink">
           Pricing
         </h2>
@@ -215,7 +228,7 @@ export default function ProductForm({ product }: { product: Product | null }) {
           </div>
         </div>
 
-        <div className="mt-4 rounded-[--radius-plate] border border-line px-4 py-3">
+        <div className="mt-4 rounded-plate border border-line px-4 py-3">
           <span className="font-body text-2xs uppercase tracking-[0.16em] text-subtle">
             Customer sees
           </span>
@@ -227,7 +240,7 @@ export default function ProductForm({ product }: { product: Product | null }) {
               {Number.isFinite(priceNum) ? formatPrice(priceNum) : '—'}
             </span>
             {preview !== null && (
-              <span className="rounded-[--radius-plate] bg-primary px-2 py-0.5 font-body text-2xs font-bold uppercase text-on-primary">
+              <span className="rounded-plate bg-primary px-2 py-0.5 font-body text-2xs font-bold uppercase text-on-primary">
                 {preview}% off
               </span>
             )}
@@ -246,7 +259,7 @@ export default function ProductForm({ product }: { product: Product | null }) {
       </section>
 
       {/* Builds */}
-      <section className="rounded-[--radius-plate] border border-line p-5">
+      <section className="rounded-plate border border-line p-5">
         <h2 className="font-body text-sm font-semibold uppercase tracking-wide text-ink">
           Builds &amp; prices
         </h2>
@@ -270,8 +283,53 @@ export default function ProductForm({ product }: { product: Product | null }) {
         <VariantEditor variants={variants} onChange={setVariants} />
       </section>
 
+      {/* Specifications */}
+      <section className="rounded-plate border border-line p-5">
+        <h2 className="font-body text-sm font-semibold uppercase tracking-wide text-ink">
+          Specifications
+        </h2>
+        <p className="mb-4 mt-1.5 text-xs leading-relaxed text-muted">
+          Shown as a table on the product page. Leave out anything you are not sure of: an empty box is
+          simply not shown.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="p-plates" className={label}>
+              Number of plates
+            </label>
+            <input
+              id="p-plates"
+              type="number"
+              min={1}
+              max={30}
+              value={specs.plateCount ?? ''}
+              onChange={(e) =>
+                setSpecs({ ...specs, plateCount: e.target.value === '' ? undefined : Number(e.target.value) })
+              }
+              placeholder="Centre plate plus side plates"
+              className={field}
+            />
+          </div>
+          {SPEC_FIELDS.map((f) => (
+            <div key={f.key}>
+              <label htmlFor={`p-spec-${f.key}`} className={label}>
+                {f.label}
+              </label>
+              <input
+                id={`p-spec-${f.key}`}
+                value={specs[f.key] ?? ''}
+                maxLength={200}
+                onChange={(e) => setSpecs({ ...specs, [f.key]: e.target.value })}
+                placeholder={f.example}
+                className={field}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Images */}
-      <section className="rounded-[--radius-plate] border border-line p-5">
+      <section className="rounded-plate border border-line p-5">
         <ImageUploader
           slug={product?.slug ?? name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}
           images={images}
@@ -280,7 +338,7 @@ export default function ProductForm({ product }: { product: Product | null }) {
       </section>
 
       {/* Organisation */}
-      <section className="rounded-[--radius-plate] border border-line p-5">
+      <section className="rounded-plate border border-line p-5">
         <h2 className="mb-4 font-body text-sm font-semibold uppercase tracking-wide text-ink">
           Organisation
         </h2>
@@ -336,7 +394,7 @@ export default function ProductForm({ product }: { product: Product | null }) {
                       return (
                         <label
                           key={tag.id}
-                          className={`flex cursor-pointer items-center gap-2 rounded-[--radius-plate] border px-3 py-2 text-sm transition-colors ${
+                          className={`flex cursor-pointer items-center gap-2 rounded-plate border px-3 py-2 text-sm transition-colors ${
                             on ? 'border-primary bg-primary/5 text-ink' : 'border-subtle/30 text-muted hover:border-subtle/60'
                           }`}
                         >
@@ -344,7 +402,7 @@ export default function ProductForm({ product }: { product: Product | null }) {
                             type="checkbox"
                             checked={on}
                             onChange={() => toggleCollection(tag.id)}
-                            className="h-4 w-4 accent-[--color-primary]"
+                            className="h-4 w-4 accent-primary"
                           />
                           {tag.label}
                         </label>
@@ -372,13 +430,14 @@ export default function ProductForm({ product }: { product: Product | null }) {
             { id: 'stock', on: inStock, set: setInStock, text: 'In stock' },
             { id: 'featured', on: featured, set: setFeatured, text: 'Featured' },
             { id: 'visible', on: shopVisible, set: setShopVisible, text: 'Visible in shop' },
+            { id: 'gallery', on: customGallery, set: setCustomGallery, text: 'Show on the custom designs page' },
           ].map((t) => (
             <label key={t.id} className="flex cursor-pointer items-center gap-2.5 text-sm text-ink">
               <input
                 type="checkbox"
                 checked={t.on}
                 onChange={() => t.set(!t.on)}
-                className="h-4 w-4 accent-[--color-primary]"
+                className="h-4 w-4 accent-primary"
               />
               {t.text}
             </label>
@@ -396,7 +455,7 @@ export default function ProductForm({ product }: { product: Product | null }) {
         <button
           type="submit"
           disabled={saving}
-          className="rounded-[--radius-plate] bg-primary px-7 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
+          className="rounded-plate bg-primary px-7 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
         >
           {saving ? 'Saving…' : isNew ? 'Create belt' : 'Save changes'}
         </button>

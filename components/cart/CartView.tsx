@@ -2,10 +2,12 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useCart, selectSubtotal } from '@/lib/cart';
-import { formatPrice } from '@/lib/format';
+import { MAX_QUANTITY, useCart, selectSubtotal } from '@/lib/cart';
+import { cartMessage, recordCart } from '@/lib/cartHandoff';
+import { formatPrice, listText } from '@/lib/format';
 import { useHydrated } from '@/lib/useHydrated';
 import { site, whatsAppHref } from '@/lib/site';
+import { openSupport } from '@/lib/support/client';
 import EmptyState from '@/components/ui/EmptyState';
 import PayPalCheckout from './PayPalCheckout';
 import ManualPayment from './ManualPayment';
@@ -28,39 +30,31 @@ export default function CartView({ paypalClientId }: { paypalClientId: string | 
     return (
       <EmptyState
         title="Your cart is empty"
-        body="Nothing here yet. Spec exactly what you want in the Belt Builder, or browse the collections."
-        ctaLabel="Build your belt"
-        ctaHref="/build"
+        body="Choose a belt from the shop, or design your own and we will send you a price."
+        ctaLabel="Browse all belts"
+        ctaHref="/collections/all-championship-belts"
+        altLabel="Design your own"
+        altHref="/build"
       />
     );
   }
 
-  const message = [
-    'Hi, I would like to order:',
-    '',
-    ...items.map(
-      (i) =>
-        `${i.quantity} × ${i.name}\n  ${i.specLines.join('\n  ')}\n  ${formatPrice(
-          i.unitPrice * i.quantity,
-          i.currency
-        )}`
-    ),
-    '',
-    `Subtotal: ${formatPrice(subtotal)}`,
-    notes.trim() ? `\nNotes: ${notes.trim()}` : '',
-  ].join('\n');
+  const wa = whatsAppHref(cartMessage(items, notes, subtotal));
 
-  const wa = whatsAppHref(message);
+  /** The belts can be paid for right here, at the price shown. */
+  const paysHere = Boolean(
+    paypalClientId || site.paypalManual.email || site.cryptoWallets.length > 0
+  );
 
   return (
-    <div className="grid gap-12 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-16">
       <ul>
         {items.map((item) => (
-          <li key={item.key} className="flex gap-5 border-b border-line py-6 first:pt-0">
+          <li key={item.key} className="flex gap-4 border-b border-line py-6 first:pt-0 sm:gap-5">
             {item.image && (
               <Link
                 href={`/products/${item.slug}`}
-                className="relative h-28 w-28 shrink-0 overflow-hidden rounded-[--radius-plate] bg-surface"
+                className="relative h-20 w-20 shrink-0 overflow-hidden rounded-plate bg-surface sm:h-28 sm:w-28"
               >
                 <Image src={item.image} alt={item.imageAlt} fill sizes="112px" className="object-cover" />
               </Link>
@@ -85,8 +79,8 @@ export default function CartView({ paypalClientId }: { paypalClientId: string | 
                 ))}
               </ul>
 
-              <div className="mt-4 flex items-center gap-5">
-                <div className="inline-flex items-center rounded-[--radius-plate] border border-subtle/25">
+              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+                <div className="inline-flex items-center rounded-plate border border-subtle/25">
                   <button
                     type="button"
                     onClick={() => setQuantity(item.key, item.quantity - 1)}
@@ -101,8 +95,9 @@ export default function CartView({ paypalClientId }: { paypalClientId: string | 
                   <button
                     type="button"
                     onClick={() => setQuantity(item.key, item.quantity + 1)}
+                    disabled={item.quantity >= MAX_QUANTITY}
                     aria-label={`Increase quantity of ${item.name}`}
-                    className="grid h-9 w-9 place-items-center text-ink hover:text-link"
+                    className="grid h-9 w-9 place-items-center text-ink hover:text-link disabled:opacity-30"
                   >
                     +
                   </button>
@@ -122,7 +117,7 @@ export default function CartView({ paypalClientId }: { paypalClientId: string | 
       </ul>
 
       <aside className="lg:sticky lg:top-24 lg:self-start">
-        <div className="border-plate rounded-[--radius-plate] bg-surface p-6">
+        <div className="border-plate rounded-plate bg-surface p-4 sm:p-6">
           <h2 className="font-display text-lg uppercase tracking-wide text-ink">Summary</h2>
 
           <label htmlFor="cart-page-notes" className="mb-2 mt-6 block font-body text-2xs font-semibold uppercase tracking-[0.2em] text-subtle">
@@ -134,7 +129,7 @@ export default function CartView({ paypalClientId }: { paypalClientId: string | 
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Deadline, engraving details, anything else…"
-            className="w-full rounded-[--radius-plate] border border-subtle/25 bg-canvas px-3 py-2.5 font-body text-sm text-ink placeholder:text-subtle/60 focus:border-primary focus:outline-none"
+            className="w-full rounded-plate border border-subtle/25 bg-canvas px-3 py-2.5 font-body text-sm text-ink placeholder:text-subtle/60 focus:border-primary focus:outline-none"
           />
 
           <div className="mt-6 flex items-baseline justify-between border-t border-line pt-5">
@@ -144,10 +139,29 @@ export default function CartView({ paypalClientId }: { paypalClientId: string | 
             <span className="font-display text-3xl text-plated">{formatPrice(subtotal)}</span>
           </div>
           <p className="mt-2 text-2xs leading-relaxed text-muted">
-            {paypalClientId
-              ? 'Free shipping to the USA, Canada and the UK. Custom work is quoted before anything is charged.'
-              : /* No card payment configured — say so rather than implying checkout. */
-                'Shipping and your final price are confirmed on a written quote. Nothing is charged through this website.'}
+            {paysHere ? (
+              <>
+                Prices are in US dollars. Delivery to the {listText(site.shipping.freeTo)} is free.
+                For any other country,{' '}
+                <button
+                  type="button"
+                  onClick={() =>
+                    openSupport({
+                      topic: 'other',
+                      draft: `How much is delivery for this order?\n${items
+                        .map((i) => `${i.quantity} × ${i.name}`)
+                        .join('\n')}\nMy country is: `,
+                    })
+                  }
+                  className="font-semibold text-link underline-offset-2 hover:underline"
+                >
+                  ask us for the delivery cost
+                </button>{' '}
+                before you pay.
+              </>
+            ) : (
+              'Shipping and your final price are confirmed on a written quote. Nothing is charged through this website.'
+            )}
           </p>
 
           {paypalClientId && (
@@ -169,7 +183,7 @@ export default function CartView({ paypalClientId }: { paypalClientId: string | 
             </div>
           )}
 
-          {(paypalClientId || site.paypalManual.email || site.cryptoWallets.length > 0) && (
+          {paysHere && (
             <p className="mt-4 text-center text-2xs uppercase tracking-[0.14em] text-subtle">
               or
             </p>
@@ -179,9 +193,10 @@ export default function CartView({ paypalClientId }: { paypalClientId: string | 
             {wa ? (
               <a
                 href={wa}
+                onClick={() => recordCart(items, notes, 'whatsapp')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-full items-center justify-center gap-2.5 rounded-[--radius-plate] bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary hover:bg-primary-hover"
+                className="inline-flex w-full items-center justify-center gap-2.5 rounded-plate bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary hover:bg-primary-hover"
               >
                 <WhatsAppIcon className="h-5 w-5" />
                 Checkout on WhatsApp
@@ -189,18 +204,13 @@ export default function CartView({ paypalClientId }: { paypalClientId: string | 
             ) : (
               <Link
                 href="/contact"
-                className="inline-flex w-full items-center justify-center rounded-[--radius-plate] bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary hover:bg-primary-hover"
+                className="inline-flex w-full items-center justify-center rounded-plate bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary hover:bg-primary-hover"
               >
                 Request a quote
               </Link>
             )}
           </div>
 
-          {site.shipping.freeTo.length > 0 && (
-            <p className="mt-4 text-center text-2xs uppercase tracking-[0.14em] text-subtle">
-              Free shipping to {site.shipping.freeTo.join(', ')}
-            </p>
-          )}
         </div>
       </aside>
     </div>

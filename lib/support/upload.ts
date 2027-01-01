@@ -1,7 +1,7 @@
 import 'server-only';
 import { randomBytes } from 'node:crypto';
 import { put } from '@vercel/blob';
-import { sniffImageType } from '../imageSniff';
+import { isPdf, sniffImageType } from '../imageSniff';
 import type { SupportAttachment } from './types';
 import { SUPPORT_MAX_ATTACHMENT_BYTES } from './types';
 
@@ -38,10 +38,7 @@ export async function storeAttachment(file: File, who: 'customer' | 'admin'): Pr
   }
 
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const isPdf =
-    bytes.length > 5 &&
-    bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46 && bytes[4] === 0x2d; // %PDF-
-  const type = isPdf ? 'application/pdf' : sniffImageType(bytes);
+  const type = isPdf(bytes) ? 'application/pdf' : sniffImageType(bytes);
   if (!type) {
     throw new AttachmentError('Only JPG, PNG, WebP images or PDF files can be sent.');
   }
@@ -52,7 +49,7 @@ export async function storeAttachment(file: File, who: 'customer' | 'admin'): Pr
       .replace(/\.[^.]*$/, '')
       .replace(/[^\w .-]+/g, '')
       .trim()
-      .slice(0, 60) || (isPdf ? 'document' : 'image');
+      .slice(0, 60) || (type === 'application/pdf' ? 'document' : 'image');
 
   const blob = await put(
     `support/${who === 'admin' ? 'a' : 'c'}/${randomBytes(16).toString('hex')}.${ext}`,

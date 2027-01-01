@@ -51,7 +51,7 @@ export default function AdminLogin({ configured, outageNotice = null }: Props) {
   };
 
   const notice = outageNotice && (
-    <div role="status" className="mb-5 max-w-md rounded-[--radius-plate] border border-primary/60 p-4">
+    <div role="status" className="mb-5 max-w-md rounded-plate border border-primary/60 p-4">
       <p className="font-body text-2xs font-semibold uppercase tracking-[0.16em] text-link">
         Sign-in limited
       </p>
@@ -65,7 +65,7 @@ export default function AdminLogin({ configured, outageNotice = null }: Props) {
 
   if (!configured) {
     return (
-      <div className="max-w-md rounded-[--radius-plate] border border-line p-6">
+      <div className="max-w-md rounded-plate border border-line p-6">
         <p className="font-body text-base font-semibold text-ink">Admin is not configured</p>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           Set <code className="text-ink">ADMIN_PASSWORD</code> in your hosting environment to at
@@ -78,14 +78,14 @@ export default function AdminLogin({ configured, outageNotice = null }: Props) {
   }
 
   const field =
-    'w-full rounded-[--radius-plate] border border-subtle/25 bg-canvas px-4 py-3 font-body text-sm text-ink focus:border-primary focus:outline-none';
+    'w-full rounded-plate border border-subtle/25 bg-canvas px-4 py-3 font-body text-sm text-ink focus:border-primary focus:outline-none';
   const label =
     'mb-2 block font-body text-2xs font-semibold uppercase tracking-[0.2em] text-subtle';
 
   return (
     <>
     {notice}
-    <form onSubmit={submit} className="max-w-md rounded-[--radius-plate] border border-line p-6">
+    <form onSubmit={submit} className="max-w-md rounded-plate border border-line p-6">
       <p className="font-display text-2xl text-ink">Staff sign-in</p>
       <p className="mt-1.5 mb-5 text-2xs leading-relaxed text-muted">
         This panel manages the live shop. Do not share these details.
@@ -149,7 +149,7 @@ export default function AdminLogin({ configured, outageNotice = null }: Props) {
       <button
         type="submit"
         disabled={!username || !password || busy}
-        className="mt-5 w-full rounded-[--radius-plate] bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
+        className="mt-5 w-full rounded-plate bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
       >
         {busy ? 'Checking…' : 'Sign in'}
       </button>

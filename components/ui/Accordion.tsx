@@ -1,5 +1,8 @@
+import RichText from './RichText';
+
 interface Props {
   question: string;
+  /** May contain links written as [label](/path). */
   answer: string;
 }
 
@@ -7,7 +10,7 @@ interface Props {
  * Native <details>/<summary>.
  *
  * Deliberately not a JS accordion: this is keyboard-operable and screen-reader
- * correct for free, works before hydration, and — critically for an FAQ page —
+ * correct for free, works before hydration, and, critically for an FAQ page,
  * the answer text is always in the DOM for crawlers even when collapsed.
  */
 export default function Accordion({ question, answer }: Props) {
@@ -22,7 +25,9 @@ export default function Accordion({ question, answer }: Props) {
           +
         </span>
       </summary>
-      <p className="max-w-2xl pb-6 text-sm leading-relaxed text-muted">{answer}</p>
+      <p className="max-w-2xl pb-6 text-base leading-relaxed text-muted">
+        <RichText>{answer}</RichText>
+      </p>
     </details>
   );
 }

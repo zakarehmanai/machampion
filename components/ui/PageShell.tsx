@@ -1,9 +1,14 @@
 import type { ReactNode } from 'react';
+import Breadcrumbs from './Breadcrumbs';
 
 interface Props {
   eyebrow?: string;
   title: string;
   intro?: string;
+  /** Adds a breadcrumb trail. Give both, or neither for pages kept out of search. */
+  path?: string;
+  /** Short page name for the trail, where the title is a sentence. */
+  name?: string;
   children?: ReactNode;
 }
 
@@ -11,19 +16,28 @@ interface Props {
  * Standard interior-page frame: page heading block plus content well.
  * Keeps every non-home route on the same rhythm as the homepage sections.
  */
-export default function PageShell({ eyebrow, title, intro, children }: Props) {
+export default function PageShell({ eyebrow, title, intro, path, name, children }: Props) {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
-      <header className="max-w-2xl">
+    <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pb-20 sm:pt-10">
+      {path && (
+        <Breadcrumbs
+          className="mb-7"
+          crumbs={[
+            { name: 'Home', path: '/' },
+            { name: name ?? title, path },
+          ]}
+        />
+      )}
+      <header className="max-w-3xl">
         {eyebrow && (
           <p className="mb-3 font-body text-2xs font-semibold uppercase tracking-[0.2em] text-subtle">
             {eyebrow}
           </p>
         )}
-        <h1 className="text-4xl text-ink sm:text-5xl">{title}</h1>
-        {intro && <p className="mt-5 text-base leading-relaxed text-muted">{intro}</p>}
+        <h1 className="text-[2.5rem] text-ink sm:text-5xl">{title}</h1>
+        {intro && <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted">{intro}</p>}
       </header>
-      {children && <div className="mt-12">{children}</div>}
+      {children && <div className="mt-10 sm:mt-12">{children}</div>}
     </div>
   );
 }

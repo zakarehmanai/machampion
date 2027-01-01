@@ -1,80 +1,117 @@
 /**
  * Collection filtering, sorting and pagination.
  *
- * Pure functions over a product array — no React, no URL parsing — so they are
- * trivially testable and reusable by search in Phase 5.
+ * Pure functions over a card list: no React, no URL parsing, so they are easy
+ * to test.
+ *
+ * Prices here are the ones printed on the cards. Filtering used to run on the
+ * product's base price instead, which on ten belts is not the price shown, so
+ * "$300 – $500" could return a card marked $550.
  */
 
-import type { Product } from './types';
+import type { CardProduct } from './card';
+import { LEAGUE_COLLECTIONS } from './leagues';
 
 export const PRICE_BANDS = [
-  { id: 'under-150', label: 'Under $150', min: 0, max: 150 },
-  { id: '150-300', label: '$150 – $300', min: 150, max: 300 },
-  { id: '300-500', label: '$300 – $500', min: 300, max: 500 },
-  { id: 'over-500', label: '$500+', min: 500, max: Infinity },
+  { id: 'under-300', label: 'Under $300', min: 0, max: 300 },
+  { id: '300-450', label: '$300 to $449', min: 300, max: 450 },
+  { id: '450-600', label: '$450 to $599', min: 450, max: 600 },
+  { id: 'over-600', label: '$600 and over', min: 600, max: Infinity },
+] as const;
+
+/** Ids match MaterialTierId in lib/types.ts and the ids in data/tiers.json. */
+const MATERIALS = [
+  { id: 'brass', label: 'Brass' },
+  { id: 'zinc', label: 'Zinc' },
+  { id: '24k-gold', label: '24K gold' },
+  { id: 'hd-cnc-premium', label: 'HD and CNC' },
+  { id: 'boxing', label: 'Boxing' },
+  { id: 'fully-custom', label: 'Fully custom' },
 ] as const;
 
 export const SORT_OPTIONS = [
   { id: 'featured', label: 'Featured' },
   { id: 'price-asc', label: 'Price: low to high' },
   { id: 'price-desc', label: 'Price: high to low' },
-  { id: 'name-asc', label: 'Name: A–Z' },
+  { id: 'name-asc', label: 'Name: A to Z' },
 ] as const;
 
 export type SortId = (typeof SORT_OPTIONS)[number]['id'];
 
-export interface Filters {
-  material: string[];
-  league: string[];
-  price: string[];
-  size: string[];
-  inStockOnly: boolean;
-}
+export type FilterKey = 'material' | 'league' | 'price' | 'mm';
+export type Filters = Record<FilterKey, string[]>;
 
-export const EMPTY_FILTERS: Filters = {
-  material: [],
-  league: [],
-  price: [],
-  size: [],
-  inStockOnly: false,
+export const EMPTY_FILTERS: Filters = { material: [], league: [], price: [], mm: [] };
+
+/** One test per filter group, used both for filtering and for the counts. */
+const MATCH: Record<FilterKey, (product: CardProduct, id: string) => boolean> = {
+  material: (p, id) => p.tier === id || p.collections.includes(id),
+  league: (p, id) => p.category === id || p.collections.includes(id),
+  price: (p, id) => {
+    const band = PRICE_BANDS.find((b) => b.id === id);
+    return band ? p.price >= band.min && p.price < band.max : false;
+  },
+  mm: (p, id) => p.mm.includes(Number(id)),
 };
 
-const priceOf = (p: Product) => p.salePrice ?? p.price;
+const KEYS = Object.keys(MATCH) as FilterKey[];
 
-export function applyFilters(products: Product[], filters: Filters): Product[] {
-  return products.filter((p) => {
-    if (filters.material.length && !filters.material.includes(p.materialTier)) return false;
-
-    if (filters.league.length && !filters.league.some((l) => p.collections.includes(l) || p.category === l))
-      return false;
-
-    if (filters.price.length) {
-      const value = priceOf(p);
-      const inBand = filters.price.some((bandId) => {
-        const band = PRICE_BANDS.find((b) => b.id === bandId);
-        return band ? value >= band.min && value < band.max : false;
-      });
-      if (!inBand) return false;
-    }
-
-    // Undefined availableSizes means every size is offered.
-    if (filters.size.length && p.availableSizes && !filters.size.some((s) => p.availableSizes!.includes(s)))
-      return false;
-
-    if (filters.inStockOnly && !p.inStock) return false;
-
-    return true;
-  });
+/** Options inside a group widen the results; separate groups narrow them. */
+export function applyFilters(products: CardProduct[], filters: Filters): CardProduct[] {
+  return products.filter((p) =>
+    KEYS.every((key) => filters[key].length === 0 || filters[key].some((id) => MATCH[key](p, id)))
+  );
 }
 
-export function applySort(products: Product[], sort: SortId): Product[] {
+export interface FilterOption {
+  id: string;
+  label: string;
+  count: number;
+}
+
+export interface FilterGroup {
+  key: FilterKey;
+  legend: string;
+  options: FilterOption[];
+}
+
+/**
+ * The filters worth offering for this list of belts.
+ *
+ * Options with no belts behind them are left out, and so is a whole group that
+ * could not narrow anything. The panel used to list every sport and a strap
+ * size filter that matched every belt, so most clicks led to an empty page or
+ * changed nothing.
+ */
+export function filterGroups(products: CardProduct[]): FilterGroup[] {
+  const mm = [...new Set(products.flatMap((p) => p.mm))].sort((a, b) => a - b);
+
+  const groups: { key: FilterKey; legend: string; options: { id: string; label: string }[] }[] = [
+    { key: 'material', legend: 'Material', options: [...MATERIALS] },
+    { key: 'mm', legend: 'Plate thickness', options: mm.map((n) => ({ id: String(n), label: `${n}mm` })) },
+    { key: 'price', legend: 'Price', options: PRICE_BANDS.map(({ id, label }) => ({ id, label })) },
+    { key: 'league', legend: 'Sport', options: LEAGUE_COLLECTIONS.map((l) => ({ id: l.id, label: l.name })) },
+  ];
+
+  return groups
+    .map(({ key, legend, options }) => ({
+      key,
+      legend,
+      options: options
+        .map((o) => ({ ...o, count: products.filter((p) => MATCH[key](p, o.id)).length }))
+        .filter((o) => o.count > 0),
+    }))
+    .filter((g) => g.options.length > 1);
+}
+
+export function applySort(products: CardProduct[], sort: SortId): CardProduct[] {
   const out = products.slice();
 
   switch (sort) {
     case 'price-asc':
-      return out.sort((a, b) => priceOf(a) - priceOf(b));
+      return out.sort((a, b) => a.price - b.price);
     case 'price-desc':
-      return out.sort((a, b) => priceOf(b) - priceOf(a));
+      return out.sort((a, b) => b.price - a.price);
     case 'name-asc':
       return out.sort((a, b) => a.name.localeCompare(b.name));
     case 'featured':
@@ -100,11 +137,5 @@ export function paginate<T>(items: T[], page: number, perPage: number): Paged<T>
 }
 
 export function countActiveFilters(filters: Filters): number {
-  return (
-    filters.material.length +
-    filters.league.length +
-    filters.price.length +
-    filters.size.length +
-    (filters.inStockOnly ? 1 : 0)
-  );
+  return KEYS.reduce((n, key) => n + filters[key].length, 0);
 }

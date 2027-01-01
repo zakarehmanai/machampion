@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { formatPrice } from '@/lib/format';
+import { formatPrice, listText } from '@/lib/format';
 import { site, whatsAppHref } from '@/lib/site';
 import { WhatsAppIcon } from '@/components/ui/Icons';
 
@@ -9,6 +9,7 @@ export interface OrderItemView {
   name: string;
   quantity: number;
   variantName: string | null;
+  options: string[];
   unitPrice: number | null;
   total: number | null;
 }
@@ -29,6 +30,9 @@ export interface OrderView {
   currency?: string;
   payment?: { label: string; settled: boolean };
   note?: string | null;
+  /** Town and country. The rest of the address is never sent here. */
+  deliverTo?: string | null;
+  addressMissing?: boolean;
   customer?: { name: string | null; email: string | null; phone: string | null };
 }
 
@@ -48,7 +52,7 @@ export default function OrderDetail({ order }: { order: OrderView }) {
   const wa = whatsAppHref(`Hi, I have a question about my order ${order.reference}.`);
 
   return (
-    <div className="rounded-[--radius-plate] border border-line p-6 sm:p-8">
+    <div className="rounded-plate border border-line p-6 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="font-body text-2xs uppercase tracking-[0.16em] text-subtle">
@@ -59,7 +63,7 @@ export default function OrderDetail({ order }: { order: OrderView }) {
         </div>
 
         {order.detailed && order.subtotal !== undefined && (
-          <div className="text-right">
+          <div className="sm:text-right">
             <p className="font-body text-2xs uppercase tracking-[0.16em] text-subtle">Total</p>
             <p className="font-display text-3xl text-plated">
               {formatPrice(order.subtotal, currency)}
@@ -92,7 +96,7 @@ export default function OrderDetail({ order }: { order: OrderView }) {
 
       {order.detailed && order.payment && (
         <div
-          className={`mt-6 rounded-[--radius-plate] border p-4 ${
+          className={`mt-6 rounded-plate border p-4 ${
             order.payment.settled ? 'border-line' : 'border-primary/50'
           }`}
         >
@@ -102,8 +106,8 @@ export default function OrderDetail({ order }: { order: OrderView }) {
           <p className="mt-1 font-body text-sm text-ink">{order.payment.label}</p>
           {!order.payment.settled && (
             <p className="mt-2 text-2xs leading-relaxed text-muted">
-              We confirm every transfer by hand before starting a belt. You will hear from us once
-              it clears.
+              We check every payment by hand before we start a belt. This page will say
+              &ldquo;Confirmed&rdquo; once yours has cleared.
             </p>
           )}
         </div>
@@ -119,9 +123,9 @@ export default function OrderDetail({ order }: { order: OrderView }) {
               <li key={i} className="flex flex-wrap items-baseline justify-between gap-3 py-3">
                 <span className="min-w-0 flex-1 text-sm text-ink">
                   <span className="text-muted">{item.quantity} &times;</span> {item.name}
-                  {item.variantName && (
-                    <span className="block text-2xs text-muted">{item.variantName}</span>
-                  )}
+                  {[item.variantName, ...item.options].filter(Boolean).map((line) => (
+                    <span key={line} className="block text-2xs text-muted">{line}</span>
+                  ))}
                 </span>
                 {item.total !== null && (
                   <span className="shrink-0 font-body text-sm text-ink">
@@ -144,7 +148,7 @@ export default function OrderDetail({ order }: { order: OrderView }) {
       )}
 
       {order.tracking ? (
-        <div className="mt-6 rounded-[--radius-plate] border border-line p-4">
+        <div className="mt-6 rounded-plate border border-line p-4">
           <p className="font-body text-2xs font-semibold uppercase tracking-[0.16em] text-subtle">
             {order.tracking.carrier ?? 'Tracking'}
           </p>
@@ -159,9 +163,24 @@ export default function OrderDetail({ order }: { order: OrderView }) {
           <p className="mt-6 text-2xs leading-relaxed text-muted">
             A tracking number appears here once your belt ships.
             {site.shipping.freeTo.length > 0 &&
-              ` Free shipping to ${site.shipping.freeTo.join(', ')}.`}
+              ` Free shipping to the ${listText(site.shipping.freeTo)}.`}
           </p>
         )
+      )}
+
+      {order.detailed && order.addressMissing && (
+        <p className="mt-6 rounded-plate border border-primary/50 p-4 text-sm leading-relaxed text-ink">
+          We do not have your delivery address yet. Please send it to us in the chat or on WhatsApp.
+        </p>
+      )}
+
+      {order.detailed && order.deliverTo && (
+        <div className="mt-6 border-t border-line pt-4">
+          <p className="font-body text-2xs font-semibold uppercase tracking-[0.16em] text-subtle">
+            We will send it to
+          </p>
+          <p className="mt-1 text-sm text-ink">{order.deliverTo}</p>
+        </div>
       )}
 
       {order.detailed && order.customer && (

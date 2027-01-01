@@ -15,3 +15,9 @@ export function formatPrice(amount: number, currency = 'USD'): string {
     minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
   }).format(amount);
 }
+
+/** "a", "a and b", "a, b and c". Pass "or" where the customer picks one. */
+export function listText(items: readonly string[], joiner: 'and' | 'or' = 'and'): string {
+  if (items.length <= 1) return items[0] ?? '';
+  return `${items.slice(0, -1).join(', ')} ${joiner} ${items[items.length - 1]}`;
+}

@@ -4,11 +4,7 @@ import { getMaterialTiers } from '@/lib/tiers';
 import { collectionCounts, MIN_LISTED } from '@/lib/collectionCounts';
 import { formatPrice } from '@/lib/format';
 
-/**
- * Shop by material — the six tiers presented as a real comparison rather than
- * six decorative cards. Price floors are drafts until the client confirms, and
- * we say so plainly instead of passing drafts off as final.
- */
+/** Shop by material. Only confirmed "from" prices are printed. */
 export default async function MaterialTiers() {
   const counts = await collectionCounts();
   // Tiers with too few belts link to a near-empty shelf, so they are left out.
@@ -20,41 +16,32 @@ export default async function MaterialTiers() {
   const columns = tiers.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3';
 
   return (
-    <section className="border-t border-line py-16 sm:py-20" aria-labelledby="tiers-title">
+    <section className="border-t border-line py-14 sm:py-20" aria-labelledby="tiers-title">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionHeading
-          eyebrow="Shop by material"
-          title="One workshop, every finish"
+          title="Shop by plate material"
           titleId="tiers-title"
-          intro="The metal decides how sharp the detail reads and how much the belt weighs. Everything below is made by us, on the same benches."
+          intro="The metal decides how sharp the detail looks, how heavy the belt is and what it costs."
           action={
             <Link
               href="/pricing"
               className="font-body text-xs font-semibold uppercase tracking-[0.16em] text-link transition-colors hover:text-link-hover"
             >
-              Compare all tiers →
+              Compare prices →
             </Link>
           }
         />
 
-        <ul className={`mt-12 grid gap-4 sm:grid-cols-2 ${columns}`}>
+        <ul className={`mt-9 grid gap-4 sm:grid-cols-2 ${columns}`}>
           {tiers.map((tier) => (
             <li key={tier.id}>
               <Link
                 href={`/collections/${tier.slug}`}
-                className="border-plate plate-sheen group flex h-full flex-col rounded-[--radius-plate] bg-surface p-6 transition-colors duration-300 hover:border-primary/40"
+                className="border-plate plate-sheen group flex h-full flex-col rounded-plate bg-surface p-6 transition-colors duration-300 hover:border-primary/40"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="text-xl text-ink transition-colors group-hover:text-link-hover">
-                    {tier.name}
-                  </h3>
-                  <span
-                    aria-hidden="true"
-                    className="mt-1 font-body text-2xs uppercase tracking-[0.18em] text-subtle"
-                  >
-                    0{tier.order}
-                  </span>
-                </div>
+                <h3 className="text-xl text-ink transition-colors group-hover:text-link-hover">
+                  {tier.name}
+                </h3>
 
                 <p className="mt-3 text-sm leading-relaxed text-muted">{tier.blurb}</p>
 
@@ -71,17 +58,20 @@ export default async function MaterialTiers() {
                 </ul>
 
                 {/* Draft floors are not printed. They were derived from competitor
-                    pricing, and the real catalogue contradicted them. */}
-                {tier.confirmed && (
-                  <div className="mt-6 flex items-baseline gap-2 border-t border-line pt-5">
-                    <span className="font-body text-2xs uppercase tracking-[0.16em] text-subtle">
-                      From
-                    </span>
-                    <span className="font-display text-2xl text-plated">
-                      {formatPrice(tier.priceFloor)}
-                    </span>
-                  </div>
-                )}
+                    pricing, and the real catalogue contradicted them. mt-auto
+                    lines the last row up across cards of different length. */}
+                <p className="mt-auto pt-6 text-sm text-muted">
+                  {tier.confirmed ? (
+                    <>
+                      From{' '}
+                      <span className="font-display text-2xl text-plated">{formatPrice(tier.priceFloor)}</span>
+                    </>
+                  ) : tier.id === 'fully-custom' ? (
+                    'Priced from your design'
+                  ) : (
+                    'Priced by plate thickness'
+                  )}
+                </p>
               </Link>
             </li>
           ))}

@@ -1,10 +1,9 @@
 /**
  * Variant options and live price computation.
  *
- * The pricing mechanism here is complete and correct. The modifier VALUES in
- * data/variants.json are all zero pending client confirmation, so the running
- * total currently equals the base price. `hasUnconfirmedModifiers()` lets the
- * UI say so rather than implying the shown total is final.
+ * The modifier values in data/variants.json are all zero, so today these
+ * choices do not change what a customer pays. optionsChangePrice() lets the
+ * page say that plainly, and stops saying it if a charge is ever added.
  */
 
 import raw from '@/data/variants.json';
@@ -44,10 +43,16 @@ export function getEngravingConfig(): EngravingConfig {
   return raw.engraving as EngravingConfig;
 }
 
-/** True while any modifier is still a placeholder zero. */
-export function hasUnconfirmedModifiers(): boolean {
-  const groups = getVariantGroups();
-  return groups.some((g) => !g.confirmed) || !getEngravingConfig().confirmed;
+/**
+ * True when strap size, leather or engraving adds to the price. While every
+ * modifier is zero, checkout charges the same for all of them, and the product
+ * page says they are included.
+ */
+export function optionsChangePrice(): boolean {
+  return (
+    getVariantGroups().some((g) => g.options.some((o) => o.priceModifier !== 0)) ||
+    getEngravingConfig().priceModifier !== 0
+  );
 }
 
 /** Sensible starting selection: first option of each group. */

@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
 import Link from 'next/link';
 import type { NavGroup } from '@/lib/nav';
 import { CloseIcon } from '@/components/ui/Icons';
+import { useDialog } from '@/lib/useDialog';
 
 interface Props {
   /** Already filtered on the server — see Header. */
@@ -13,23 +13,7 @@ interface Props {
 }
 
 export default function MobileNav({ nav, open, onClose }: Props) {
-  /* Lock body scroll and close on Escape while the drawer is open. */
-  useEffect(() => {
-    if (!open) return;
-
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-
-    return () => {
-      document.body.style.overflow = prev;
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open, onClose]);
+  const panel = useDialog(open, onClose);
 
   if (!open) return null;
 
@@ -38,11 +22,13 @@ export default function MobileNav({ nav, open, onClose }: Props) {
       <button
         type="button"
         aria-label="Close menu"
+        tabIndex={-1}
         onClick={onClose}
         className="absolute inset-0 bg-black/70 backdrop-blur-sm"
       />
 
       <div
+        ref={panel}
         role="dialog"
         aria-modal="true"
         aria-label="Site menu"
@@ -114,7 +100,7 @@ export default function MobileNav({ nav, open, onClose }: Props) {
           <Link
             href="/build"
             onClick={onClose}
-            className="bg-primary block w-full rounded-[--radius-plate] px-5 py-3.5 text-center font-display text-sm uppercase tracking-wide text-on-primary"
+            className="bg-primary block w-full rounded-plate px-5 py-3.5 text-center font-display text-sm uppercase tracking-wide text-on-primary"
           >
             Build Your Belt
           </Link>

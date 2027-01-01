@@ -1,49 +1,58 @@
 import type { Metadata } from 'next';
 
 /**
- * Per-page titles, descriptions and keywords, from the SEO sheet.
+ * Search titles and descriptions.
  *
- * One map rather than 24 hand-edited pages: the sheet is maintained as a
- * table, so keeping the code in the same shape means the next revision is a
- * diff here instead of a hunt through the app directory.
+ * One map rather than 25 hand-edited pages, in the same shape as the SEO
+ * team's sheet, so the next revision is a diff here instead of a hunt through
+ * the app directory. The keyword lists are the team's own.
  *
- * Three editorial rules were applied to the supplied copy:
+ * Rules the copy follows:
  *
- * 1. NO THIRD-PARTY TRADEMARKS. The sheet put "WWE, AEW, UFC, WCW" in a title
- *    and description. Naming another company's marks in a title tag is a
- *    public claim, in Google's results, that you sell their goods — which is
- *    the fact pattern that draws takedowns and delisting, and WWE in
- *    particular enforces against replica sellers. The search intent is kept
- *    with "replica", "professional wrestling" and the sports names, which are
- *    descriptive and are ours to use.
+ * 1. NO THIRD-PARTY TRADEMARKS. The sheet put other companies' names in a
+ *    title and description. Naming another company's marks in a title tag is a
+ *    public claim, in Google's results, that you sell their goods, which is
+ *    the fact pattern that draws takedowns and lawsuits. Replica belt sellers
+ *    have been sued for exactly this. The search intent is kept with
+ *    "replica", "wrestling" and the names of sports.
  *
- * 2. DESCRIPTIONS TRIMMED TO ~155 CHARACTERS. Google truncates around there.
- *    Most of the supplied copy ran 170-190, so the closing clause — usually
- *    "with worldwide shipping" — was being cut off mid-sentence in results.
+ * 2. TITLES FIT. The sheet's titles ran to 89 characters with the same three
+ *    phrases in each ("for Sale | Custom & Replica | ..."). Google cuts them
+ *    at about 60, so the brand at the end never showed and every result looked
+ *    alike. Titles here leave out the brand; pageMeta adds it when it fits.
  *
- * 3. TITLES ARE ABSOLUTE. The root layout appends "| M.A Champions Belts" to
- *    every title. The sheet's titles already end in "| MA Wrestling Belts", so
- *    without `absolute` every page would carry two brand suffixes.
+ * 3. DESCRIPTIONS are at most 160 characters, describe that page only, and
+ *    promise nothing the page does not say.
  */
 
+/** The name customers see in search results. It matches the web address. */
+export const SEARCH_BRAND = 'MA Wrestling Belts';
+
+/** Shown when a page without its own photo is shared. Made by scripts/make-brand-images.mjs. */
+export const SHARE_IMAGE = {
+  url: '/share-card.jpg',
+  width: 1200,
+  height: 630,
+  alt: 'A championship belt with a gold eagle centre plate',
+};
+
+const MAX_TITLE = 60;
+
 export interface PageSeo {
-  /** Full title including the brand suffix. Applied with `absolute`. */
   title: string;
   description: string;
   /**
-   * The keywords meta tag. Google has ignored it since 2009 and it is not a
-   * ranking factor anywhere that matters — it is here because the sheet asks
-   * for it, it costs nothing, and some internal tools and smaller engines
-   * still read it. It is not doing the work; the title and description are.
+   * The keywords meta tag. Google has ignored it since 2009. It is here
+   * because the SEO team's sheet asks for it and it costs nothing.
    */
-  keywords: string[];
+  keywords?: string[];
 }
 
 export const PAGE_SEO: Record<string, PageSeo> = {
   '/': {
-    title: 'MA Wrestling Belts | Premium Custom Championship Wrestling Belts',
+    title: 'MA Wrestling Belts | Custom & Replica Championship Belts',
     description:
-      'Premium custom championship wrestling belts, handmade from real leather and deep-etched metal. Replica, custom and collector belts, shipped worldwide.',
+      'Championship belts made by hand in our own workshop: wrestling, boxing, MMA and fantasy league titles in brass, zinc or CNC. Free shipping to USA, UK, Canada.',
     keywords: [
       'championship belts custom',
       'heavy weight belt',
@@ -53,10 +62,16 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     ],
   },
 
-  '/collections/all-championship-belts': {
-    title: 'All Championship Belts for Sale | Replica & Custom | MA Wrestling Belts',
+  '/collections': {
+    title: 'Championship Belt Collections',
     description:
-      'Shop every championship belt we make: wrestling, boxing, MMA, fantasy and fully custom title belts. Handcrafted replicas, shipped worldwide.',
+      'Browse championship belts by metal or by sport: brass, zinc, 24K gold and CNC plates for wrestling, boxing, MMA, football and fantasy leagues.',
+  },
+
+  '/collections/all-championship-belts': {
+    title: 'All Championship Belts for Sale',
+    description:
+      'Every championship belt we make, from 2mm brass to 6mm CNC with 24K gold. Choose your plate, strap and engraving. Free shipping to the USA, UK and Canada.',
     keywords: [
       'all championship belts',
       'wrestling championship belts',
@@ -66,9 +81,9 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 
   '/collections/brass-championship-belts': {
-    title: 'Brass Championship Belts for Sale | Premium Wrestling Belts | MA Wrestling Belts',
+    title: 'Brass Championship Belts for Sale',
     description:
-      'Premium brass championship belts with solid brass plates and genuine leather straps. Custom and replica wrestling title belts, shipped worldwide.',
+      'Light, solid brass championship belts on genuine leather straps. Our lowest-priced build, made to order for gifts, costumes, children and first belts.',
     keywords: [
       'brass wrestling belts',
       'brass title belts',
@@ -77,15 +92,10 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     ],
   },
 
-  /*
-   * The sheet lists this URL twice, as rows 4 and 14, with different copy.
-   * It is one page — the Boxing entry appears under both "Shop by Material"
-   * and "Shop by Sport" — so the two sets are merged here.
-   */
   '/collections/boxing-championship-belts': {
-    title: 'Boxing Championship Belts for Sale | Custom & Replica Belts | MA Wrestling Belts',
+    title: 'Custom Boxing Championship Belts',
     description:
-      'Premium boxing championship belts for gyms, promotions and tournaments. Custom and replica designs with metal plates and leather straps, shipped worldwide.',
+      'Custom boxing title belts for gyms, promotions and tournaments, made from your logo and wording. Round or shield plates, leather straps, written quote first.',
     keywords: [
       'boxing championship belt',
       'boxing belts',
@@ -97,9 +107,9 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 
   '/collections/zinc-championship-belts': {
-    title: 'Zinc Championship Belts for Sale | Replica & Custom Belts | MA Wrestling Belts',
+    title: 'Zinc Championship Belts',
     description:
-      'Browse premium zinc championship belts with durable zinc alloy plates and genuine leather straps. Shop custom and replica title belts with worldwide shipping.',
+      'Zinc championship belts with deep-etched plates that hold fine scrollwork and lettering. See how zinc compares with brass and CNC before you order.',
     keywords: [
       'zinc wrestling belts',
       'zinc championship belt',
@@ -110,11 +120,11 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 
   '/collections/24k-gold-championship-belts': {
-    title: '24K Gold Championship Belts | Premium Wrestling Belts | MA Wrestling Belts',
+    title: '24K Gold Championship Belts',
     description:
-      'Premium 24K gold championship belts with gold-plated metal plates and genuine leather straps. Custom and replica title belts, shipped worldwide.',
+      'Championship belts plated in real 24K gold over polished nickel, some with silver detail. Choose the plate thickness, leather colour and engraving.',
     keywords: [
-      '24k gold wrestling belts',
+      '24K gold wrestling belts',
       'gold championship belts',
       'gold plated championship belts',
       'custom gold championship belts',
@@ -122,9 +132,9 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 
   '/collections/hd-cnc-championship-belts': {
-    title: 'HD CNC Championship Belts | Premium CNC Wrestling Belts | MA Wrestling Belts',
+    title: 'HD & CNC Championship Belts',
     description:
-      'HD CNC championship belts with precision machine-cut metal plates and sealed-edge leather. Premium custom and replica title belts, shipped worldwide.',
+      'Championship belts with plates cut by machine from solid metal, in 4mm, 6mm and thicker builds. Crisp lettering and deep relief, in gold or silver finishes.',
     keywords: [
       'cnc championship belts',
       'hd cnc wrestling belts',
@@ -134,9 +144,9 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 
   '/collections/custom-championship-belts': {
-    title: 'Custom Championship Belts | Personalized Wrestling Belts | MA Wrestling Belts',
+    title: 'Custom Title Belts & Designs',
     description:
-      'Design your own championship belt: choose plates, leather, colours and engraving. Handcrafted to order and shipped worldwide.',
+      'Custom title belts with your own side plates, printed leather, colours and engraving. Order a design as shown, or send us your artwork for a quote.',
     keywords: [
       'personalized championship belts',
       'custom wrestling belts',
@@ -147,9 +157,9 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 
   '/collections/football-championship-belts': {
-    title: 'Football Championship Belts for Sale | Custom & Replica Belts | MA Wrestling Belts',
+    title: 'Football Championship Belts',
     description:
-      'Shop premium football championship belts for leagues, tournaments, fantasy football and awards. Custom and replica title belts, shipped worldwide.',
+      'Championship belts for football leagues, rivalry games and season awards. Put your league name in the centre and the winner on the plate. Made to order.',
     keywords: [
       'football championship belt',
       'football title belts',
@@ -159,9 +169,9 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 
   '/collections/basketball-championship-belts': {
-    title: 'Basketball Championship Belts for Sale | Custom & Replica | MA Wrestling Belts',
+    title: 'Custom Basketball Championship Belts',
     description:
-      'Shop premium basketball championship belts for leagues, tournaments, MVP awards and champions. Custom and replica title belts, shipped worldwide.',
+      'Basketball championship belts for leagues, tournaments and MVP awards, made to order with your league name, colours and engraving.',
     keywords: [
       'basketball championship belt',
       'basketball title belts',
@@ -171,9 +181,9 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 
   '/collections/hockey-championship-belts': {
-    title: 'Hockey Championship Belts for Sale | Custom & Replica Belts | MA Wrestling Belts',
+    title: 'Custom Hockey Championship Belts',
     description:
-      'Shop premium hockey championship belts for leagues, tournaments, MVP awards and champions. Custom and replica title belts, shipped worldwide.',
+      'Hockey championship belts for leagues, tournaments and season awards, made to order with your league name, colours and engraving.',
     keywords: [
       'hockey championship belt',
       'hockey title belts',
@@ -183,9 +193,9 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 
   '/collections/baseball-championship-belts': {
-    title: 'Baseball Championship Belts for Sale | Custom & Replica Belts | MA Wrestling Belts',
+    title: 'Custom Baseball Championship Belts',
     description:
-      'Shop premium baseball championship belts for leagues, tournaments, MVP awards and champions. Custom and replica title belts, shipped worldwide.',
+      'Baseball championship belts for leagues, tournaments and season awards, made to order with your league name, colours and engraving.',
     keywords: [
       'baseball championship belt',
       'baseball title belts',
@@ -195,9 +205,9 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 
   '/collections/wrestling-championship-belts': {
-    title: 'Wrestling Championship Belts for Sale | Custom & Replica | MA Wrestling Belts',
+    title: 'Wrestling Championship Belts for Sale',
     description:
-      'Premium wrestling championship belts: custom, replica and heavyweight title belts in real leather and deep-etched metal. Shipped worldwide.',
+      'Wrestling championship belts in heavyweight, tag team, women’s and classic designs. Etched or CNC-cut metal plates on leather, with your name engraved.',
     keywords: [
       'wrestling belts',
       'championship wrestling belts',
@@ -207,9 +217,9 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 
   '/collections/mma-championship-belts': {
-    title: 'MMA Championship Belts for Sale | Custom & Replica Belts | MA Wrestling Belts',
+    title: 'Custom MMA Championship Belts',
     description:
-      'Shop premium MMA championship belts for promotions, tournaments, gyms and champions. Custom and replica MMA title belts, shipped worldwide.',
+      'MMA championship belts for promotions, grappling events and gyms. Add your logo and weight classes. CNC-cut plates, leather straps, quote before you pay.',
     keywords: [
       'mma championship belt',
       'mma belts',
@@ -220,9 +230,9 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 
   '/collections/fantasy-league-belts': {
-    title: 'Fantasy League Belts | Custom Fantasy Championship Belts | MA Wrestling Belts',
+    title: 'Fantasy Football Championship Belts',
     description:
-      'Shop premium fantasy league belts for football, baseball, basketball and other fantasy sports. Customise your championship belt, shipped worldwide.',
+      'Custom fantasy football championship belts with your league name and the champion’s name on the plate. Design yours on screen and get a written quote.',
     keywords: [
       'fantasy championship belts',
       'fantasy football belt',
@@ -232,9 +242,9 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 
   '/build': {
-    title: 'Build Your Own Championship Belt | Custom Belt Builder | MA Wrestling Belts',
+    title: 'Design Your Own Championship Belt',
     description:
-      'Design your own championship belt with our custom belt builder. Personalise plates, leather straps, colours, logos and text to create a one-of-a-kind title belt.',
+      'Design your own championship belt on screen: shape, plates, leather, stitching and engraving. Add your logo, then send it to us for a written quote.',
     keywords: [
       'custom championship belt builder',
       'design your own championship belt',
@@ -243,10 +253,16 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     ],
   },
 
-  '/about': {
-    title: 'About MA Wrestling Belts | Premium Custom Championship Belts',
+  '/custom': {
+    title: 'Custom Championship & Wrestling Belts',
     description:
-      'Learn about MA Wrestling Belts, a maker of premium custom and replica championship belts. Our craftsmanship, materials and worldwide shipping.',
+      'Custom championship belts made from your logo, sketch or idea, for promotions, leagues, companies and gifts. See the steps, guide prices and past work.',
+  },
+
+  '/about': {
+    title: 'About Our Championship Belt Workshop',
+    description:
+      'MA Wrestling Belts makes championship belts in its own workshop. See how plates are cut and plated, how straps are made and how each belt is put together.',
     keywords: [
       'ma wrestling belts',
       'championship belt manufacturer',
@@ -257,9 +273,9 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 
   '/pricing': {
-    title: 'Championship Belt Pricing | Custom Belt Prices | MA Wrestling Belts',
+    title: 'Championship Belt Prices by Build',
     description:
-      'Championship belt pricing by material and build: brass, zinc, 24K gold and HD CNC. Clear prices, quality craftsmanship and worldwide shipping.',
+      'Championship belt prices for every build: 2mm brass, 4mm, 6mm CNC, stacked and thicker plates. See what changes the price and what is included.',
     keywords: [
       'custom championship belt prices',
       'championship belt cost',
@@ -269,9 +285,9 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 
   '/faqs': {
-    title: 'Championship Belt FAQs | Custom & Replica Belt Questions | MA Wrestling Belts',
+    title: 'Championship Belt FAQs',
     description:
-      'Answers to common questions about custom and replica championship belts: orders, shipping, materials, sizing and production times.',
+      'Answers about ordering a championship belt: build time, shipping, sizing, 24K gold plating, leather, payment, custom designs and returns.',
     keywords: [
       'custom championship belt faq',
       'wrestling belt faqs',
@@ -281,9 +297,9 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 
   '/reviews': {
-    title: 'Customer Reviews | Championship Belts Reviews | MA Wrestling Belts',
+    title: 'Customer Reviews',
     description:
-      'Real customer reviews and photos of custom and replica championship belts from MA Wrestling Belts. See the belts our customers received.',
+      'Read what customers say about their championship belts, see the photos they sent in, and leave a review of your own belt.',
     keywords: [
       'customer reviews',
       'wrestling belt reviews',
@@ -293,9 +309,9 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 
   '/contact': {
-    title: 'Contact MA Wrestling Belts | Custom Championship Belt Experts',
+    title: 'Contact Us About a Championship Belt',
     description:
-      'Contact MA Wrestling Belts about custom championship belts, pricing, bulk orders and support. Message us on WhatsApp or send us your design.',
+      'Ask about a custom championship belt, an order or a bulk quote. Send a message from this page, or reach us on WhatsApp or by email.',
     keywords: [
       'contact championship belt manufacturer',
       'custom championship belt support',
@@ -305,9 +321,9 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 
   '/track-order': {
-    title: 'Track Your Championship Belt Order | MA Wrestling Belts',
+    title: 'Track Your Order',
     description:
-      'Track your championship belt order online with MA Wrestling Belts. Check your order status, shipping updates and delivery progress quickly and securely.',
+      'Check the status of your championship belt order with your order reference and email address.',
     keywords: [
       'track order',
       'order tracking',
@@ -317,9 +333,9 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 
   '/blog': {
-    title: 'Championship Belt Blog | Wrestling Belt News & Guides | MA Wrestling Belts',
+    title: 'Championship Belt Guides',
     description:
-      'Explore the MA Wrestling Belts blog for expert guides, championship belt news, custom belt ideas, wrestling history, buying tips and product updates.',
+      'Plain guides to championship belts: what they cost, which plate to choose, how they are made, and how to measure, clean and design one.',
     keywords: [
       'wrestling belt blog',
       'championship belt guides',
@@ -329,25 +345,64 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 };
 
+/** Adds the brand when the title has room for it, so neither part is ever cut off. */
+export function withBrand(title: string): string {
+  if (title.includes(SEARCH_BRAND)) return title;
+  const full = `${title} | ${SEARCH_BRAND}`;
+  return full.length <= MAX_TITLE ? full : title;
+}
+
+interface MetaOptions extends PageSeo {
+  path: string;
+  /** Share picture. Defaults to the site's own card. */
+  image?: { url: string; alt: string };
+  type?: 'website' | 'article';
+  publishedTime?: string;
+  modifiedTime?: string;
+}
+
 /**
- * Metadata for a path, or null when the sheet does not cover it.
+ * Complete metadata for a page that search engines may list.
  *
- * `title.absolute` bypasses the root layout's "%s | M.A Champions Belts"
- * template — these titles already carry their own brand suffix.
+ * Every field is set each time because Next.js replaces a parent's openGraph
+ * block instead of merging into it. That is how 19 pages, including every
+ * collection, ended up with no picture when shared on Facebook or WhatsApp.
  */
-export function seoFor(path: string): Metadata | null {
-  const entry = PAGE_SEO[path];
-  if (!entry) return null;
+export function pageMeta({
+  title,
+  description,
+  path,
+  keywords,
+  image,
+  type = 'website',
+  publishedTime,
+  modifiedTime,
+}: MetaOptions): Metadata {
+  const full = withBrand(title);
+  const images = [image ?? SHARE_IMAGE];
 
   return {
-    title: { absolute: entry.title },
-    description: entry.description,
-    keywords: entry.keywords,
+    // Absolute, so the layout's template does not add the brand a second time.
+    title: { absolute: full },
+    description,
+    ...(keywords && { keywords }),
     alternates: { canonical: path },
     openGraph: {
-      title: entry.title,
-      description: entry.description,
+      type,
+      siteName: SEARCH_BRAND,
+      locale: 'en_US',
+      title: full,
+      description,
       url: path,
+      images,
+      ...(type === 'article' && { publishedTime, modifiedTime }),
     },
+    twitter: { card: 'summary_large_image', title: full, description, images },
   };
+}
+
+/** Metadata for a path in the map above, or null when there is no entry. */
+export function seoFor(path: string): Metadata | null {
+  const entry = PAGE_SEO[path];
+  return entry ? pageMeta({ ...entry, path }) : null;
 }

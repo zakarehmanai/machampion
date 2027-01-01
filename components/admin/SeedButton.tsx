@@ -47,7 +47,7 @@ export default function SeedButton({ count }: { count: number }) {
 
   if (result) {
     return (
-      <div role="status" className="mb-6 rounded-[--radius-plate] border border-line px-5 py-4">
+      <div role="status" className="mb-6 rounded-plate border border-line px-5 py-4">
         <p className="font-body text-sm font-semibold text-ink">Catalogue imported</p>
         <p className="mt-1.5 text-sm leading-relaxed text-muted">
           {result.inserted} belt{result.inserted === 1 ? '' : 's'} added
@@ -59,7 +59,7 @@ export default function SeedButton({ count }: { count: number }) {
   }
 
   return (
-    <div className="mb-6 rounded-[--radius-plate] border border-line px-5 py-4">
+    <div className="mb-6 rounded-plate border border-line px-5 py-4">
       <p className="font-body text-sm font-semibold text-ink">Import your catalogue</p>
       <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
         The database is connected but empty, so the shop is still being served from the JSON
@@ -77,7 +77,7 @@ export default function SeedButton({ count }: { count: number }) {
         type="button"
         onClick={seed}
         disabled={busy}
-        className="mt-4 rounded-[--radius-plate] bg-primary px-6 py-3 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
+        className="mt-4 rounded-plate bg-primary px-6 py-3 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
       >
         {busy ? 'Importing…' : `Import ${count} belts`}
       </button>

@@ -121,7 +121,7 @@ export default function ReviewPhotoPicker({ photos, onChange, max = 5, disabled 
           {photos.map((photo) => (
             <li key={photo.previewUrl} className="relative">
               <div
-                className={`h-24 w-24 overflow-hidden rounded-[--radius-plate] border ${
+                className={`h-24 w-24 overflow-hidden rounded-plate border ${
                   photo.state === 'error' ? 'border-primary' : 'border-line'
                 }`}
               >
@@ -176,7 +176,7 @@ export default function ReviewPhotoPicker({ photos, onChange, max = 5, disabled 
             setDragging(false);
             accept(e.dataTransfer.files);
           }}
-          className={`flex cursor-pointer flex-col items-center rounded-[--radius-plate] border-2 border-dashed px-4 py-5 text-center transition-colors ${
+          className={`flex cursor-pointer flex-col items-center rounded-plate border-2 border-dashed px-4 py-5 text-center transition-colors ${
             dragging ? 'border-primary bg-primary/5' : 'border-subtle/30 hover:border-primary'
           }`}
         >

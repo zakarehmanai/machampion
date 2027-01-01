@@ -21,7 +21,7 @@ export default function StarRating({ rating, count, size = 'sm' }: Props) {
         {[1, 2, 3, 4, 5].map((i) => (
           <StarIcon
             key={i}
-            className={`${dim} ${i <= Math.round(rating) ? 'text-link' : 'text-subtle'}`}
+            className={`${dim} ${i <= Math.round(rating) ? 'text-gold' : 'text-line'}`}
           />
         ))}
       </div>

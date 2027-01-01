@@ -20,6 +20,8 @@ import raw from '@/data/products.json';
 import { db } from './db';
 import { PRODUCTS_CACHE_TAG } from './cacheTags';
 import { singleFlight } from './singleFlight';
+import { withThumbs } from './thumbs';
+import { tidyBuildName, tidyVariantLabel } from './builds';
 import type { Product, ProductVariant, ProductImage, ProductSpecs } from './types';
 
 /** Shape of a `products` row, before mapping onto the domain type. */
@@ -43,6 +45,7 @@ interface ProductRow {
   specs: ProductSpecs;
   variants: ProductVariant[];
   images: ProductImage[];
+  updated_at: string | Date | null;
 }
 
 /** NUMERIC comes back from Postgres as a string to preserve exactness. */
@@ -76,6 +79,7 @@ function rowToProduct(row: ProductRow): Product {
       customGallery: row.custom_gallery,
       reason: '',
     },
+    updatedAt: row.updated_at ? new Date(row.updated_at).toISOString() : undefined,
   } as Product;
 }
 
@@ -96,7 +100,7 @@ const queryCatalogue = singleFlight(async (): Promise<ProductRow[]> => {
            price, original_price, sale_price, currency,
            in_stock, featured, shop_visible, custom_gallery,
            short_description, description,
-           variant_label, specs, variants, images
+           variant_label, specs, variants, images, updated_at
     FROM products
     ORDER BY sort_order ASC, created_at DESC
   `) as unknown as ProductRow[];
@@ -137,7 +141,7 @@ const readProductsFromDb = unstable_cache(
 
     return rows.map(rowToProduct);
   },
-  ['catalogue-v1'],
+  ['catalogue-v2'],
   { tags: [PRODUCTS_CACHE_TAG], revalidate: 3600 }
 );
 
@@ -155,6 +159,25 @@ const readProductsFromDb = unstable_cache(
  * cross-request cache; this one only dedupes within a single render.
  */
 const loadProducts = cache(async (): Promise<Product[]> => {
+  /*
+   * Small photo addresses are attached here rather than inside the cached read
+   * above, because the cache outlives a deployment. Attached there, a deploy
+   * that adds small photos would keep serving the heavy ones for an hour.
+   */
+  return (await readCatalogue()).map(tidied);
+});
+
+/** With small photo addresses and consistent build names. */
+function tidied(p: Product): Product {
+  return {
+    ...p,
+    images: p.images.map(withThumbs),
+    variantLabel: tidyVariantLabel(p.variantLabel),
+    variants: (p.variants ?? []).map((v) => ({ ...v, name: tidyBuildName(v.name) })),
+  };
+}
+
+async function readCatalogue(): Promise<Product[]> {
   if (db()) {
     try {
       return await readProductsFromDb();
@@ -167,7 +190,7 @@ const loadProducts = cache(async (): Promise<Product[]> => {
   }
 
   return raw.products as unknown as Product[];
-});
+}
 
 /**
  * Every product, including ones hidden from the shop.
@@ -175,6 +198,34 @@ const loadProducts = cache(async (): Promise<Product[]> => {
  */
 export async function getAllProducts(): Promise<Product[]> {
   return loadProducts();
+}
+
+/**
+ * One belt exactly as the database holds it now, for the edit form.
+ *
+ * Not from the cache, which can be an hour old, and not from the JSON copy
+ * that stands in when the database is down. The form sends every field back
+ * when it is saved, so opening it on old data and pressing Save would undo
+ * whatever had changed since.
+ *
+ * Throws when the database cannot be read.
+ */
+export async function getProductToEdit(slug: string): Promise<Product | null> {
+  const sql = db();
+  if (sql) {
+    const [row] = (await sql`
+      SELECT slug, name, category, collections, material_tier,
+             price, original_price, sale_price, currency,
+             in_stock, featured, shop_visible, custom_gallery,
+             short_description, description,
+             variant_label, specs, variants, images, updated_at
+      FROM products
+      WHERE slug = ${slug}
+    `) as unknown as ProductRow[];
+    if (row) return tidied(rowToProduct(row));
+  }
+  // No database, or a table that has not been filled yet.
+  return (await getAllProducts()).find((p) => p.slug === slug) ?? null;
 }
 
 /**
@@ -231,22 +282,56 @@ export async function getProductsByTier(tier: string): Promise<Product[]> {
   return shop.filter((p) => p.materialTier === tier || p.collections.includes(tier));
 }
 
+/** Words that identify a design, from its name and address. */
+const designWords = (p: Product): Set<string> =>
+  new Set(`${p.name} ${p.slug}`.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2));
+
 /**
- * Related belts: same tier first, then same category, excluding the product
- * being viewed. Shop-visible only.
+ * Related belts: the most similar designs, then the next belts in the
+ * catalogue.
+ *
+ * This used to return the first four belts of the same material, so a handful
+ * of belts were recommended on every page and 44 of 81 had a single link
+ * pointing at them from the whole site. Customers and search engines rarely
+ * reach a page like that.
+ *
+ * Two rules fix it. Similarity compares the words in the names, weighted so
+ * that a rare word ("winged", "spinner") counts and a word on every belt
+ * ("gold", "belt") does not. The remaining places go to the belts that follow
+ * this one in the catalogue, wrapping at the end, which guarantees that every
+ * belt is recommended somewhere.
  */
 export async function getRelatedProducts(product: Product, limit = 4): Promise<Product[]> {
   const shop = await getShopProducts();
+  const index = shop.findIndex((p) => p.id === product.id);
   const others = shop.filter((p) => p.id !== product.id);
+  if (others.length <= limit) return others;
 
-  const sameTier = others.filter((p) => p.materialTier === product.materialTier);
-  const sameCategory = others.filter(
-    (p) => p.materialTier !== product.materialTier && p.category === product.category
-  );
+  const wordsOf = new Map(shop.map((p) => [p.id, designWords(p)]));
+  const seenIn = new Map<string, number>();
+  for (const set of wordsOf.values()) for (const w of set) seenIn.set(w, (seenIn.get(w) ?? 0) + 1);
 
-  return [...sameTier, ...sameCategory, ...others]
-    .filter((p, i, arr) => arr.findIndex((x) => x.id === p.id) === i)
-    .slice(0, limit);
+  const mine = wordsOf.get(product.id) ?? designWords(product);
+  const similarity = (p: Product): number => {
+    let score = p.materialTier === product.materialTier ? 0.5 : 0;
+    if (p.category === product.category) score += 0.25;
+    for (const w of wordsOf.get(p.id)!) {
+      if (mine.has(w)) score += Math.log(shop.length / seenIn.get(w)!);
+    }
+    return score;
+  };
+
+  const picks = others
+    .map((p) => ({ p, score: similarity(p) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, Math.floor(limit / 2))
+    .map(({ p }) => p);
+
+  for (let step = 1; picks.length < limit && step < shop.length; step++) {
+    const next = shop[(index + step) % shop.length]!;
+    if (next.id !== product.id && !picks.some((p) => p.id === next.id)) picks.push(next);
+  }
+  return picks;
 }
 
 /**

@@ -1,58 +1,61 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { GuidePrices } from '@/lib/builder';
 import BeltBuilder from './BeltBuilder';
 import CustomOrderForm from './CustomOrderForm';
 
 type Route = 'visual' | 'form';
 
+const TABS: { id: Route; label: string; hint: string }[] = [
+  { id: 'visual', label: 'Design it on screen', hint: 'Choose each part and watch it change' },
+  { id: 'form', label: 'Send your own design', hint: 'Upload a logo, sketch or photo' },
+];
+
 /**
  * Two ways to reach the same place: a quote for a custom belt.
  *
  * The visual builder is first because seeing the belt change is what nobody
- * else offers. But a customer holding a reference photo of the belt they want
- * should not have to click through six steps to send it, so the form is one
- * tap away rather than buried.
+ * else offers. A customer holding a picture of the belt they want can send it
+ * without clicking through the steps: link to /build?start=upload to open that.
  */
-export default function BuildRouteSwitch() {
+export default function BuildRouteSwitch({ prices }: { prices: GuidePrices }) {
   const [route, setRoute] = useState<Route>('visual');
 
-  const TABS: { id: Route; label: string; hint: string }[] = [
-    { id: 'visual', label: 'Design it on screen', hint: 'See it change as you build' },
-    { id: 'form', label: 'Send your design', hint: 'Upload a photo and specs' },
-  ];
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('start') === 'upload') setRoute('form');
+  }, []);
 
   return (
     <div>
-      <div role="tablist" aria-label="How to start your custom belt" className="flex flex-wrap gap-2">
+      <div role="tablist" aria-label="How to start your custom belt" className="grid grid-cols-2 gap-2.5">
         {TABS.map((tab) => {
           const active = route === tab.id;
           return (
             <button
               key={tab.id}
+              id={`tab-${tab.id}`}
+              type="button"
               role="tab"
               aria-selected={active}
+              aria-controls="build-panel"
               onClick={() => setRoute(tab.id)}
-              className={`flex-1 rounded-[--radius-plate] border px-5 py-4 text-left transition-colors ${
-                active
-                  ? 'border-primary bg-primary/5'
-                  : 'border-subtle/30 hover:border-subtle/60'
+              className={`rounded-plate border px-4 py-3.5 text-left transition-colors sm:px-5 ${
+                active ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-subtle/40 bg-surface hover:border-subtle'
               }`}
             >
-              <span
-                className={`block font-display text-base uppercase tracking-wide ${
-                  active ? 'text-link' : 'text-ink'
-                }`}
-              >
+              <span className={`block text-base font-semibold leading-tight ${active ? 'text-link' : 'text-ink'}`}>
                 {tab.label}
               </span>
-              <span className="mt-0.5 block font-body text-2xs text-muted">{tab.hint}</span>
+              <span className="mt-1 block text-sm leading-snug text-muted">{tab.hint}</span>
             </button>
           );
         })}
       </div>
 
-      <div className="mt-8">{route === 'visual' ? <BeltBuilder /> : <CustomOrderForm />}</div>
+      <div id="build-panel" role="tabpanel" aria-labelledby={`tab-${route}`} className="mt-6 sm:mt-8">
+        {route === 'visual' ? <BeltBuilder prices={prices} /> : <CustomOrderForm />}
+      </div>
     </div>
   );
 }

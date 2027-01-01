@@ -407,7 +407,7 @@ export default function SupportInbox({ initialConversations, initialCounts, real
     f === 'all' ? counts.all : f === 'unread' ? counts.unread : counts[f];
 
   return (
-    <div className="overflow-hidden rounded-[--radius-plate] border border-line bg-canvas">
+    <div className="overflow-hidden rounded-plate border border-line bg-canvas">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-4 py-2.5 text-2xs text-muted">
         <span className="flex items-center gap-2">
           <span
@@ -451,7 +451,7 @@ export default function SupportInbox({ initialConversations, initialCounts, real
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search name, email, phone, order…"
-              className="w-full rounded-[--radius-plate] border border-subtle/25 bg-surface px-3 py-2 text-sm text-ink placeholder:text-subtle focus:border-primary focus:outline-none"
+              className="w-full rounded-plate border border-subtle/25 bg-surface px-3 py-2 text-sm text-ink placeholder:text-subtle focus:border-primary focus:outline-none"
             />
             <div className="mt-2.5 flex flex-wrap gap-1" role="tablist" aria-label="Filter">
               {FILTERS.map((f) => (
@@ -461,7 +461,7 @@ export default function SupportInbox({ initialConversations, initialCounts, real
                   role="tab"
                   aria-selected={filter === f.id}
                   onClick={() => setFilter(f.id)}
-                  className={`rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold transition-colors ${
+                  className={`rounded-full px-2.5 py-1 text-2xs font-semibold transition-colors ${
                     filter === f.id ? 'bg-primary text-on-primary' : 'text-muted hover:bg-surface hover:text-ink'
                   }`}
                 >
@@ -523,7 +523,7 @@ export default function SupportInbox({ initialConversations, initialCounts, real
                 <div className="min-w-[11rem] flex-1">
                   <p className="flex items-center gap-2 truncate font-body text-base font-semibold text-ink">
                     {detail.customerName}
-                    <span className={`rounded-full px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-[0.1em] ${STATUS_STYLE[detail.status]}`}>
+                    <span className={`rounded-full px-2 py-0.5 text-2xs font-semibold uppercase tracking-[0.1em] ${STATUS_STYLE[detail.status]}`}>
                       {STATUS_LABEL[detail.status]}
                     </span>
                   </p>
@@ -673,11 +673,11 @@ function ConversationRow({
           <span className={`truncate text-sm ${unread ? 'font-bold text-ink' : 'font-semibold text-ink'}`}>
             {c.customerName}
           </span>
-          <span className={`ml-auto shrink-0 text-[0.6875rem] tabular-nums ${unread ? 'font-semibold text-link' : 'text-subtle'}`}>
+          <span className={`ml-auto shrink-0 text-2xs tabular-nums ${unread ? 'font-semibold text-link' : 'text-subtle'}`}>
             {formatAgo(c.lastMessageAt)}
           </span>
         </span>
-        <span className="mt-0.5 flex items-center gap-1.5 text-[0.6875rem] text-subtle">
+        <span className="mt-0.5 flex items-center gap-1.5 text-2xs text-subtle">
           <span className={`rounded-full px-1.5 py-px font-semibold ${STATUS_STYLE[c.status]}`}>
             {c.status === 'pending' ? 'Pending' : STATUS_LABEL[c.status]}
           </span>
@@ -689,7 +689,7 @@ function ConversationRow({
             {typing ? 'typing…' : `${c.lastSender === 'admin' ? 'You: ' : ''}${c.lastPreview ?? ''}`}
           </span>
           {unread && (
-            <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-[0.6875rem] font-bold text-on-primary">
+            <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-2xs font-bold text-on-primary">
               {c.unreadAdmin > 99 ? '99+' : c.unreadAdmin}
             </span>
           )}
@@ -741,11 +741,11 @@ function ContextPanel({ detail }: { detail: AdminConversationDetail }) {
             have gone through — check the details with them.
           </p>
         ) : (
-          <div className="mt-2 rounded-[--radius-plate] border border-line bg-surface p-3">
+          <div className="mt-2 rounded-plate border border-line bg-surface p-3">
             <p className="flex items-center justify-between gap-2">
               <strong className="text-sm text-ink tabular-nums">{order.reference}</strong>
               <span
-                className={`rounded-full px-2 py-0.5 text-[0.625rem] font-semibold text-ink ${
+                className={`rounded-full px-2 py-0.5 text-2xs font-semibold text-ink ${
                   detail.orderVerified ? 'bg-emerald-500/20' : 'bg-gold/20'
                 }`}
                 title={
@@ -793,7 +793,7 @@ function ContextPanel({ detail }: { detail: AdminConversationDetail }) {
             )}
 
             <div className="mt-2 border-t border-line pt-2">
-              <p className="text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-subtle">On the order</p>
+              <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-subtle">On the order</p>
               <dl>
                 <Row label="Name">{order.customerName ?? '—'}</Row>
                 <Row label="Email">{order.customerEmail ?? '—'}</Row>
@@ -804,7 +804,7 @@ function ContextPanel({ detail }: { detail: AdminConversationDetail }) {
         )}
       </section>
 
-      <p className="rounded-[--radius-plate] bg-surface p-3 text-[0.6875rem] leading-relaxed text-muted ring-1 ring-line">
+      <p className="rounded-plate bg-surface p-3 text-2xs leading-relaxed text-muted ring-1 ring-line">
         Chat never marks an order as paid. Check the payment in your PayPal account or wallet first, then
         confirm it on the{' '}
         <Link href="/admin/orders" className="font-semibold text-link underline">

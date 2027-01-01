@@ -15,7 +15,7 @@ export default function SignOutButton() {
     <button
       type="button"
       onClick={signOut}
-      className="rounded-[--radius-plate] border border-subtle/40 px-5 py-2.5 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:border-primary hover:text-link"
+      className="rounded-plate border border-subtle/40 px-5 py-2.5 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:border-primary hover:text-link"
     >
       Sign out
     </button>

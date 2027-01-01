@@ -4,13 +4,33 @@ import { ensureProductsTable } from '@/lib/db-schema';
 import { isAdmin } from '@/lib/adminAuth';
 import { revalidateCatalogue } from '@/lib/revalidate';
 import { cleanCollections } from '@/lib/collectionTags';
+import { cleanSpecs } from '@/lib/specs';
+import { GENERATED_THUMB } from '@/lib/thumbs';
+import type { ProductImage } from '@/lib/types';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-interface ImageInput {
-  src: string;
-  alt: string;
+/**
+ * Photos as they are stored. Everything we know about a photo is kept: the form
+ * used to send back only its address and description, so saving a belt threw
+ * away its size and its blurred placeholder. The small copies made by
+ * scripts/build-thumbs.mjs are left out, because they are looked up by file
+ * name each time and a stored address would go stale.
+ */
+function cleanImages(raw: unknown): ProductImage[] {
+  if (!Array.isArray(raw)) return [];
+  return (raw as Partial<ProductImage>[])
+    .filter((i) => typeof i?.src === 'string' && i.src !== '')
+    .map((i) => ({
+      src: i.src!,
+      alt: String(i.alt ?? '').trim().slice(0, 200),
+      ...(Number(i.width) > 0 && Number(i.height) > 0 ? { width: Number(i.width), height: Number(i.height) } : {}),
+      ...(typeof i.thumb === 'string' && !GENERATED_THUMB.test(i.thumb) ? { thumb: i.thumb } : {}),
+      ...(typeof i.blurDataURL === 'string' && i.blurDataURL.startsWith('data:image/')
+        ? { blurDataURL: i.blurDataURL }
+        : {}),
+    }));
 }
 
 /** Slugify, then guarantee something usable rather than an empty string. */
@@ -146,11 +166,11 @@ export async function POST(request: Request) {
   }
 
   const slug = body.slug ? String(body.slug) : toSlug(name);
-  const images = Array.isArray(body.images) ? (body.images as ImageInput[]) : [];
+  const images = cleanImages(body.images);
 
   // Alt text is not optional. A product image with no alt is invisible to
   // screen readers and to image search.
-  const missingAlt = images.filter((i) => !i.alt || i.alt.trim().length < 3);
+  const missingAlt = images.filter((i) => i.alt.length < 3);
   if (missingAlt.length > 0) {
     return NextResponse.json(
       { error: `${missingAlt.length} image(s) still need alt text describing the belt.` },
@@ -162,6 +182,19 @@ export async function POST(request: Request) {
     await ensureProductsTable(sql);
 
     const isUpdate = Boolean(body.slug);
+
+    // The address is made from the name, and the save below replaces whatever
+    // has that address. A second belt with the same name used to wipe out the
+    // first one: its photos, prices and description.
+    if (!isUpdate) {
+      const [taken] = (await sql`SELECT name FROM products WHERE slug = ${slug}`) as { name: string }[];
+      if (taken) {
+        return NextResponse.json(
+          { error: `There is already a belt called “${taken.name}”. Edit that one, or give this belt a different name.` },
+          { status: 409 }
+        );
+      }
+    }
 
     await sql`
       INSERT INTO products (
@@ -187,7 +220,7 @@ export async function POST(request: Request) {
         ${String(body.shortDescription ?? '')},
         ${String(body.description ?? '')},
         ${body.variantLabel ? String(body.variantLabel) : null},
-        ${JSON.stringify(body.specs ?? {})},
+        ${JSON.stringify(cleanSpecs(body.specs))},
         ${JSON.stringify(variants)},
         ${JSON.stringify(images)}
       )

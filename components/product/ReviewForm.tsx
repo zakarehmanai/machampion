@@ -12,6 +12,9 @@ interface Props {
 
 const MAX_BODY = 1200;
 
+/** Said beside the stars, so nobody gives one star by mistake. */
+const RATING_WORDS = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'] as const;
+
 type Status = 'idle' | 'sending' | 'done' | 'error';
 
 /**
@@ -41,8 +44,15 @@ export default function ReviewForm({ productName, productSlug }: Props) {
   const uploading = photos.some((p) => p.state === 'uploading');
   const uploadedUrls = photos.filter((p) => p.state === 'done' && p.url).map((p) => p.url!);
 
-  const valid =
-    rating > 0 && name.trim().length > 1 && body.trim().length > 9 && !uploading;
+  /** The first thing still to do, and the control to do it in. */
+  const missing: { text: string; id: string } | null =
+    rating === 0
+      ? { text: 'Choose a star rating.', id: 'rv-star-5' }
+      : name.trim().length < 2
+        ? { text: 'Add your name.', id: 'rv-name' }
+        : body.trim().length < 10
+          ? { text: 'Write a little more about the belt.', id: 'rv-body' }
+          : null;
 
   const asText = [
     `PRODUCT REVIEW — ${productName}`,
@@ -58,7 +68,13 @@ export default function ReviewForm({ productName, productSlug }: Props) {
     .join('\n');
 
   const submit = async () => {
-    if (!valid || status === 'sending') return;
+    if (uploading || status === 'sending') return;
+    if (missing) {
+      setStatus('error');
+      setMessage(missing.text);
+      document.getElementById(missing.id)?.focus();
+      return;
+    }
     setStatus('sending');
     setMessage('');
 
@@ -109,7 +125,7 @@ export default function ReviewForm({ productName, productSlug }: Props) {
   };
 
   const field =
-    'w-full rounded-[--radius-plate] border border-subtle/25 bg-canvas px-4 py-3 font-body text-sm text-ink placeholder:text-subtle/60 focus:border-primary focus:outline-none';
+    'w-full rounded-plate border border-subtle/25 bg-canvas px-4 py-3 font-body text-sm text-ink placeholder:text-subtle/60 focus:border-primary focus:outline-none';
   const label =
     'mb-2 block font-body text-2xs font-semibold uppercase tracking-[0.2em] text-subtle';
 
@@ -118,7 +134,7 @@ export default function ReviewForm({ productName, productSlug }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-[--radius-plate] border border-subtle/40 px-6 py-3 font-display text-sm uppercase tracking-wide text-ink transition-colors hover:border-primary hover:text-link"
+        className="rounded-plate border border-subtle/40 px-6 py-3 font-display text-sm uppercase tracking-wide text-ink transition-colors hover:border-primary hover:text-link"
       >
         Write a review
       </button>
@@ -127,7 +143,7 @@ export default function ReviewForm({ productName, productSlug }: Props) {
 
   if (status === 'done') {
     return (
-      <div role="status" className="max-w-xl rounded-[--radius-plate] border border-line p-6">
+      <div role="status" className="max-w-xl rounded-plate border border-line p-6">
         <p className="font-body text-base font-semibold text-ink">
           {fallbackHref ? 'Almost there' : 'Review received'}
         </p>
@@ -137,7 +153,7 @@ export default function ReviewForm({ productName, productSlug }: Props) {
             href={fallbackHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-flex rounded-[--radius-plate] bg-primary px-5 py-3 font-display text-sm uppercase tracking-wide text-on-primary hover:bg-primary-hover"
+            className="mt-4 inline-flex rounded-plate bg-primary px-5 py-3 font-display text-sm uppercase tracking-wide text-on-primary hover:bg-primary-hover"
           >
             Send on WhatsApp
           </a>
@@ -153,7 +169,7 @@ export default function ReviewForm({ productName, productSlug }: Props) {
         void submit();
       }}
       aria-label={`Write a review for ${productName}`}
-      className="max-w-xl rounded-[--radius-plate] border border-line p-6"
+      className="max-w-xl rounded-plate border border-line p-6"
     >
       <h3 className="font-body text-base font-semibold text-ink">Write a review</h3>
 
@@ -165,6 +181,7 @@ export default function ReviewForm({ productName, productSlug }: Props) {
             return (
               <button
                 key={n}
+                id={`rv-star-${n}`}
                 type="button"
                 onClick={() => setRating(n)}
                 onMouseEnter={() => setHovered(n)}
@@ -177,7 +194,11 @@ export default function ReviewForm({ productName, productSlug }: Props) {
               </button>
             );
           })}
-          {rating > 0 && <span className="ml-2 font-body text-sm text-muted">{rating} of 5</span>}
+          {rating > 0 && (
+            <span className="ml-2 font-body text-sm text-muted">
+              {rating} of 5: {RATING_WORDS[rating]}
+            </span>
+          )}
         </div>
       </fieldset>
 
@@ -250,8 +271,8 @@ export default function ReviewForm({ productName, productSlug }: Props) {
       <div className="mt-6 flex items-center gap-4">
         <button
           type="submit"
-          disabled={!valid || status === 'sending'}
-          className="rounded-[--radius-plate] bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
+          disabled={uploading || status === 'sending'}
+          className="rounded-plate bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
         >
           {status === 'sending' ? 'Sending…' : uploading ? 'Waiting for photos…' : 'Submit review'}
         </button>

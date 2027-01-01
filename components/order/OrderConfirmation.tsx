@@ -72,7 +72,7 @@ export default function OrderConfirmation({ reference, token }: Props) {
   if (state === 'loading') {
     return (
       <div aria-busy="true" aria-live="polite" className="max-w-2xl">
-        <div className="rounded-[--radius-plate] border border-line p-8">
+        <div className="rounded-plate border border-line p-8">
           <p className="font-body text-sm text-muted">Loading your order…</p>
           <div className="mt-5 flex flex-col gap-3">
             {[0, 1, 2].map((i) => (
@@ -86,7 +86,7 @@ export default function OrderConfirmation({ reference, token }: Props) {
 
   if (state === 'error' || !order) {
     return (
-      <div role="alert" className="max-w-2xl rounded-[--radius-plate] border border-line p-6">
+      <div role="alert" className="max-w-2xl rounded-plate border border-line p-6">
         <p className="font-display text-2xl text-ink">We could not load that order</p>
         <p className="mt-2 text-sm leading-relaxed text-muted">{error}</p>
         <p className="mt-4 text-sm leading-relaxed text-muted">
@@ -102,12 +102,12 @@ export default function OrderConfirmation({ reference, token }: Props) {
 
   return (
     <div className="max-w-2xl">
-      <div className="mb-6 rounded-[--radius-plate] border border-primary/50 p-5">
-        <p className="font-display text-2xl text-ink">Thank you — we have your order</p>
+      <div className="mb-6 rounded-plate border border-primary/50 p-5">
+        <p className="font-display text-2xl text-ink">Thank you. We have your order</p>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           Save your reference{' '}
           <strong className="text-ink">{order.reference}</strong>. You can come back at any time
-          and look it up with your email or phone — no account needed.
+          and look it up with your email or phone. You do not need an account.
         </p>
       </div>
 
@@ -127,26 +127,26 @@ export default function OrderConfirmation({ reference, token }: Props) {
       <div className="mt-8 flex flex-wrap gap-3">
         <Link
           href="/collections"
-          className="rounded-[--radius-plate] bg-primary px-6 py-3 font-display text-sm uppercase tracking-wide text-on-primary hover:bg-primary-hover"
+          className="rounded-plate bg-primary px-6 py-3 font-display text-sm uppercase tracking-wide text-on-primary hover:bg-primary-hover"
         >
           Keep browsing
         </Link>
         <Link
           href="/account"
-          className="rounded-[--radius-plate] border border-subtle/40 px-6 py-3 font-display text-sm uppercase tracking-wide text-ink hover:border-primary hover:text-link"
+          className="rounded-plate border border-subtle/40 px-6 py-3 font-display text-sm uppercase tracking-wide text-ink hover:border-primary hover:text-link"
         >
           Create an account to save it
         </Link>
       </div>
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-[--radius-plate] border border-line p-4">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-plate border border-line p-4">
         <p className="text-sm leading-relaxed text-muted">
           Something wrong — a payment, your contact details, the screenshot? Talk to us directly.
         </p>
         <button
           type="button"
           onClick={() => openSupport({ topic: 'existing', orderRef: reference, orderToken: token })}
-          className="rounded-[--radius-plate] border border-primary px-5 py-2.5 font-display text-sm uppercase tracking-wide text-link hover:bg-primary/10"
+          className="rounded-plate border border-primary px-5 py-2.5 font-display text-sm uppercase tracking-wide text-link hover:bg-primary/10"
         >
           Chat about this order
         </button>

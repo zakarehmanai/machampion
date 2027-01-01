@@ -29,8 +29,16 @@ export type CategoryId =
 export interface ProductImage {
   src: string;
   alt: string;
-  width: number;
-  height: number;
+  /** Absent on photos added through the admin panel. */
+  width?: number;
+  height?: number;
+  /**
+   * Small copies for cards (640x480) and gallery strips (176x176). Filled in by
+   * lib/thumbs.ts when the catalogue is read. Use `thumb ?? src` in any box
+   * smaller than about 640px.
+   */
+  thumb?: string;
+  tiny?: string;
   /**
    * Precomputed base64 blur. next/image can only derive this for static
    * imports, and our paths come from JSON — so `npm run blur` writes it.
@@ -39,16 +47,24 @@ export interface ProductImage {
   blurDataURL?: string;
 }
 
+/**
+ * Every field is optional because we only publish what we can stand behind.
+ * The type used to claim they were all present, which is how 64 product pages
+ * came to print "Plate count: undefined". Read these through lib/specs.ts.
+ */
 export interface ProductSpecs {
-  plateMaterial: string;
-  plateThickness: string;
-  plating: string;
-  leatherType: string;
-  leatherColour: string;
-  plateCount: number;
-  weight: string;
-  size: string;
-  stones: string;
+  plateMaterial?: string;
+  plateThickness?: string;
+  plating?: string;
+  leatherType?: string;
+  leatherColour?: string;
+  /** Centre plate plus side plates. */
+  plateCount?: number;
+  weight?: string;
+  size?: string;
+  stones?: string;
+  /** Anything else visible on the strap: tooling, stitching, side-plate snaps. */
+  strapDetails?: string;
 }
 
 /**
@@ -153,6 +169,9 @@ export interface Product {
 
   fulfilment?: ProductFulfilment;
   warranty?: ProductWarranty | null;
+
+  /** When the belt was last edited, as an ISO date. Absent in the JSON seed. */
+  updatedAt?: string;
 }
 
 /**
@@ -190,6 +209,11 @@ export interface MaterialTier {
 }
 
 export interface LeagueCollection {
+  /**
+   * Has a page explaining what we can build for this sport, so it is worth
+   * linking to even with no finished designs on the shelf.
+   */
+  madeToOrder?: boolean;
   id: string;
   name: string;
   slug: string;

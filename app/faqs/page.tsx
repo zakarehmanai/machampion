@@ -3,13 +3,14 @@ import { seoFor } from '@/lib/seoMeta';
 import PageShell from '@/components/ui/PageShell';
 import Accordion from '@/components/ui/Accordion';
 import Button from '@/components/ui/Button';
+import { plainText } from '@/components/ui/RichText';
 import { getFaqs, getFaqsByCategory } from '@/lib/faqs';
 import JsonLd from '@/components/seo/JsonLd';
-import { faqJsonLd, breadcrumbJsonLd } from '@/lib/seo';
+import { faqJsonLd } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  ...seoFor("/faqs")!,
-};
+export const metadata: Metadata = { ...seoFor('/faqs')! };
+
+const anchor = (category: string) => category.replace(/\s+/g, '-').toLowerCase();
 
 export default async function FaqsPage() {
   const grouped = await getFaqsByCategory();
@@ -17,19 +18,15 @@ export default async function FaqsPage() {
 
   return (
     <PageShell
-      eyebrow="FAQs"
-      title="Questions, answered"
-      intro="Everything we get asked most, answered straight. If your question is not here, ask us — we would rather tell you than have you guess."
+      path="/faqs"
+      name="Questions"
+      title="Championship belt questions"
+      intro="What people ask us before they order. If your question is not here, send it to us."
     >
-      <div className="flex flex-col gap-12">
+      <div className="flex max-w-3xl flex-col gap-12">
         {grouped.map(([category, faqs]) => (
-          <section key={category} aria-labelledby={`faq-${category.replace(/\s+/g, '-').toLowerCase()}`}>
-            <h2
-              id={`faq-${category.replace(/\s+/g, '-').toLowerCase()}`}
-              className="mb-2 text-xl text-ink"
-            >
-              {category}
-            </h2>
+          <section key={category} aria-labelledby={anchor(category)}>
+            <h2 id={anchor(category)} className="mb-3 text-2xl text-ink">{category}</h2>
             <div className="border-t border-line">
               {faqs.map((faq) => (
                 <Accordion key={faq.id} question={faq.question} answer={faq.answer} />
@@ -40,33 +37,15 @@ export default async function FaqsPage() {
       </div>
 
       <div className="mt-14 border-t border-line pt-10">
-        <h2 className="text-2xl text-ink">Still not sure?</h2>
-        <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">
-          Send us your question, or start a build and add a note — either reaches the same
-          people.
-        </p>
-        <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-          <Button href="/build" size="lg">
-            Build your belt
-          </Button>
-          <Button href="/contact" variant="secondary" size="lg">
-            Ask a question
-          </Button>
+        <h2 className="text-2xl text-ink">Did we miss your question?</h2>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <Button href="/contact" size="lg">Ask us</Button>
+          <Button href="/build" variant="secondary" size="lg">Design your belt</Button>
         </div>
       </div>
 
-      {/*
-        FAQPage structured data. Emitted from the same source as the visible
-        answers, so the two can never drift — Google penalises rich results
-        whose markup does not match the page.
-      */}
-      <JsonLd data={faqJsonLd(all)} />
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: 'Home', path: '/' },
-          { name: 'FAQs', path: '/faqs' },
-        ])}
-      />
+      {/* Made from the same list as the visible answers, so the two cannot drift. */}
+      <JsonLd data={faqJsonLd(all.map((faq) => ({ ...faq, answer: plainText(faq.answer) })))} />
     </PageShell>
   );
 }

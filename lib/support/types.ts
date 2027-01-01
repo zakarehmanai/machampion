@@ -107,6 +107,7 @@ export interface PickableOrder {
 }
 
 export const SUPPORT_TOPICS = [
+  { id: 'product', label: 'Help choosing a belt' },
   { id: 'payment', label: 'Payment or screenshot problem' },
   { id: 'order', label: 'Order did not go through' },
   { id: 'contact', label: 'I entered the wrong email or phone' },

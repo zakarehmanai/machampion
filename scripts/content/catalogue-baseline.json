@@ -1,0 +1,572 @@
+{
+ "note": "Fingerprints of the live product text on 1 January 2027, when catalogue-copy.json was written. scripts/apply-copy.ts replaces a field only while it still matches, so later edits made in the admin panel are never overwritten.",
+ "products": {
+  "wwe-undisputed-championship-replica-tittle-belt-24k-gold-edition": {
+   "name": "484e9b452dfe9687",
+   "shortDescription": "3a5785e2d28017c7",
+   "description": "dc5be2629f70e36f",
+   "specs": "44136fa355b3678a",
+   "photos": "254807b3355912fe"
+  },
+  "wwe-wrestling-golden-champion-24k-gold-printing-leather-zirconia-stones-6mm-cnc-500": {
+   "name": "921833c45266ee3f",
+   "shortDescription": "b57f7e968494adf9",
+   "description": "6d37ce101c14c1b4",
+   "specs": "44136fa355b3678a",
+   "photos": "e514c7502f36f2e1"
+  },
+  "wwe-world-championship-4mm-cnc-24k-gold": {
+   "name": "dcbdf65180370f0f",
+   "shortDescription": "3a1a978f191e361f",
+   "description": "4ace8705abf5e50d",
+   "specs": "44136fa355b3678a",
+   "photos": "fb58bb04955a1d87"
+  },
+  "wwe-tag-team-6mm-cnc": {
+   "name": "149148484dc522e7",
+   "shortDescription": "555ce214fd54dab7",
+   "description": "24ee7e647c06ae33",
+   "specs": "44136fa355b3678a",
+   "photos": "1d77fef0c95760f9"
+  },
+  "wwe-spinner-20mm-cnc-24k-gold-zirconia-stones": {
+   "name": "637e9f6694370431",
+   "shortDescription": "9be174ceaec02f87",
+   "description": "834ac75b354f5f8e",
+   "specs": "44136fa355b3678a",
+   "photos": "96c3ca0f67550899"
+  },
+  "wwe-intercontinental-6mm-cnc-24k-gold": {
+   "name": "1abac118c2fa5a39",
+   "shortDescription": "cad85d9beb35ef90",
+   "description": "a37b176d38caf50f",
+   "specs": "44136fa355b3678a",
+   "photos": "8abc16ff2fa2046c"
+  },
+  "wwe-divas-beautiful-silver-chrome-zirconia-stones": {
+   "name": "6ce92ff9222bf330",
+   "shortDescription": "721746b256ebfdb8",
+   "description": "765f4e2f8b0416f6",
+   "specs": "44136fa355b3678a",
+   "photos": "e1efde6c59617434"
+  },
+  "wwc-puerto-rico-6mm-cnc-hd": {
+   "name": "7372700e97605743",
+   "shortDescription": "f41a71622e6dbb2d",
+   "description": "ed9bd54e8ab2835f",
+   "specs": "44136fa355b3678a",
+   "photos": "f8054cb4aa5a8e73"
+  },
+  "winged-eagle-6mm-cnc-24k-gold": {
+   "name": "4d7d3e7b59b4fd0a",
+   "shortDescription": "1c8bdd9b25247581",
+   "description": "fe9d00847e822b6e",
+   "specs": "44136fa355b3678a",
+   "photos": "3a3f830d22d426fe"
+  },
+  "wf-winged-eagle-extra-flock-24k-gold": {
+   "name": "16914dd1fe400554",
+   "shortDescription": "905951be54f1d49c",
+   "description": "64fe1eccb9b1f864",
+   "specs": "44136fa355b3678a",
+   "photos": "ae5848e74f80f517"
+  },
+  "wf-big-eagle-block-logo-6mm-cnc-24k-gold": {
+   "name": "4a7c307c260cec01",
+   "shortDescription": "dfa066582b8a1451",
+   "description": "b6ca7d6e3bf547c7",
+   "specs": "44136fa355b3678a",
+   "photos": "759b2650bdaed46c"
+  },
+  "wcw-united-states-6mm-24k-gold": {
+   "name": "91268c40c7233ff4",
+   "shortDescription": "f1e05eb3181bda0d",
+   "description": "95c407bcf16e58af",
+   "specs": "44136fa355b3678a",
+   "photos": "4551c2599aeaabdc"
+  },
+  "undisputed-10mm-cnc-24k-gold-upgraded-leather-sealed-edge-zirconia-stones": {
+   "name": "186673e67e21e61c",
+   "shortDescription": "31c66ae59846ae59",
+   "description": "18812e8165b8a6ca",
+   "specs": "44136fa355b3678a",
+   "photos": "0d5823fbd3a1763e"
+  },
+  "undisputed-6mm-cnc-24k-gold-upgrade-leather-work-zirconia-stones": {
+   "name": "64d190595146cf70",
+   "shortDescription": "15579460356e63bf",
+   "description": "5c31a40cb10f9574",
+   "specs": "44136fa355b3678a",
+   "photos": "e8b75f0fab1f8d59"
+  },
+  "ultimate-6mm-cnc-24k-gold-upgraded-leather": {
+   "name": "ca249cef84593e73",
+   "shortDescription": "c4a7b6a60d4d80d7",
+   "description": "0914f5ee58369feb",
+   "specs": "44136fa355b3678a",
+   "photos": "d7c329fa0fff8c21"
+  },
+  "ufc-4mm-cnc-stacked-24k-gold": {
+   "name": "fe9b235ab9522207",
+   "shortDescription": "644d1755e2b73480",
+   "description": "6a92eaa866e496a3",
+   "specs": "44136fa355b3678a",
+   "photos": "791b9c96c7a3aa3b"
+  },
+  "tna-x-division-6mm-cnc-black-leather": {
+   "name": "aa811c7d681ffbdc",
+   "shortDescription": "b749d9f87fd09c85",
+   "description": "09504e6f6b84a0f5",
+   "specs": "44136fa355b3678a",
+   "photos": "3c59e5ad2e34b900"
+  },
+  "tna-world-heavyweight-6mm-cnc-dual-plated": {
+   "name": "ead3c5ac46bc4b25",
+   "shortDescription": "2e5db23956f54937",
+   "description": "9fa512ebce8daa24",
+   "specs": "44136fa355b3678a",
+   "photos": "16df410a99cc141f"
+  },
+  "stone-cold-4mm-sd": {
+   "name": "c5b5d712ecf2b0d4",
+   "shortDescription": "b129d8ab71e1062a",
+   "description": "c6544acdd3ac9ac0",
+   "specs": "44136fa355b3678a",
+   "photos": "58b6799f6538cb61"
+  },
+  "roh-4mm-cnc-beautiful-silver-chrome-hand-mate": {
+   "name": "35d92e5da4265b24",
+   "shortDescription": "64c351b6689637ad",
+   "description": "398a4f074b69d7db",
+   "specs": "44136fa355b3678a",
+   "photos": "5f4112874208162e"
+  },
+  "people-champion-6mm-cnc-stacked-bull-24k-gold": {
+   "name": "6e4ee2f43f97cd48",
+   "shortDescription": "2d2f52ea15eef310",
+   "description": "3fbf664300b06a06",
+   "specs": "44136fa355b3678a",
+   "photos": "e76e045909e38ebc"
+  },
+  "nwa-tag-team-6mm-cnc-hd-24k-gold": {
+   "name": "d3e9677886fbaf73",
+   "shortDescription": "c45055edde67f26a",
+   "description": "46f719edb398f28f",
+   "specs": "44136fa355b3678a",
+   "photos": "45d0e95390781a6f"
+  },
+  "nfe-dallas-cowboy-4mm-sd": {
+   "name": "65545786a6001f3a",
+   "shortDescription": "dde3eff9fcbb2695",
+   "description": "c38153680ca59536",
+   "specs": "44136fa355b3678a",
+   "photos": "2ed9b8cf7d26f802"
+  },
+  "mid-atlantic-4mm-sd": {
+   "name": "e78664ffcc4a73f3",
+   "shortDescription": "dc261c8b78a27571",
+   "description": "f080c97e0fe90f04",
+   "specs": "44136fa355b3678a",
+   "photos": "64a72e376b87288f"
+  },
+  "la-los-angeles-4mm-sd": {
+   "name": "e9e2703839d01d5d",
+   "shortDescription": "21d530fc3fb93a12",
+   "description": "20e701f08c1fd6bc",
+   "specs": "44136fa355b3678a",
+   "photos": "9f246a2ffef96f8c"
+  },
+  "iwgp-us-stacked-4mm-cnc-stacked": {
+   "name": "b9d01338f22e7783",
+   "shortDescription": "d1eb1705a5be4939",
+   "description": "7278e18fb3723f24",
+   "specs": "44136fa355b3678a",
+   "photos": "123f64456fc6eac8"
+  },
+  "iwgp-golbal-4mm-cnc-stacked": {
+   "name": "76d69fd042cd84dd",
+   "shortDescription": "8ef56d9961039c8a",
+   "description": "6b69433040babb28",
+   "specs": "44136fa355b3678a",
+   "photos": "868899ef6aae67b0"
+  },
+  "iwgp-full-stacked-24k-gold": {
+   "name": "e8508e7ff7926e97",
+   "shortDescription": "2ae51dd8aeb36d62",
+   "description": "413fdd68655bea4a",
+   "specs": "44136fa355b3678a",
+   "photos": "88e84a2f98915ca2"
+  },
+  "iwgp-champion-4mm-cnc-stacked-24k-gold": {
+   "name": "77cf750e2d995759",
+   "shortDescription": "1394798bd9a97093",
+   "description": "da971e342718fef8",
+   "specs": "44136fa355b3678a",
+   "photos": "476e2aa9321f825a"
+  },
+  "hulk-hongan-4mm-sd": {
+   "name": "d23eb7f292ed916a",
+   "shortDescription": "dcbfd8ae5f7d1382",
+   "description": "acfde0765858db62",
+   "specs": "44136fa355b3678a",
+   "photos": "40690a40b54914e4"
+  },
+  "dollar-belt-6mm-cnc-24k-gold": {
+   "name": "34805bbdd72b21d8",
+   "shortDescription": "afc8a78f32902ba8",
+   "description": "ec3942753d4ee468",
+   "specs": "44136fa355b3678a",
+   "photos": "7c3683961775148c"
+  },
+  "all-belts-4mm-cnc": {
+   "name": "f4bb7c2ee70ae343",
+   "shortDescription": "bd4eec6aee12cafd",
+   "description": "593b78a6f0905ed8",
+   "specs": "44136fa355b3678a",
+   "photos": "925cc4ffc2c726ac"
+  },
+  "aew-trios-4mm-sd-hand-mate-leather-sealed-edge-270": {
+   "name": "eec37b271ce53984",
+   "shortDescription": "052705d4a149c5ae",
+   "description": "f40902141609e5ac",
+   "specs": "44136fa355b3678a",
+   "photos": "ce7af0df29fad232"
+  },
+  "aew-tag-team-4mm-cnc-24k-gold-upgraded-leather-sealed-edge": {
+   "name": "cefdef4e1daf967e",
+   "shortDescription": "882f9327876d3d7b",
+   "description": "c4de9aa7cc5adcd1",
+   "specs": "44136fa355b3678a",
+   "photos": "d649b810a3965311"
+  },
+  "aew-mjf-4mm-cnc-stacked-24k-gold-zirconia-stons": {
+   "name": "e0923e47a21dbaf5",
+   "shortDescription": "56982f1846dc7ae7",
+   "description": "3045477f3a24f27e",
+   "specs": "44136fa355b3678a",
+   "photos": "68c89062d6854740"
+  },
+  "aew-4mm-sd-custom-side-plates": {
+   "name": "8cbf3e354c2e8787",
+   "shortDescription": "533e214541ac7cb9",
+   "description": "4f00203b04f57c80",
+   "specs": "44136fa355b3678a",
+   "photos": "4a8fe0722c09630c"
+  },
+  "4th-rope-6mm-cnc-24k-gold": {
+   "name": "2e1bee1893ee9475",
+   "shortDescription": "ac4321a1139c6c02",
+   "description": "7b4c662b990b3b65",
+   "specs": "44136fa355b3678a",
+   "photos": "5ead71ad4167f1cb"
+  },
+  "nwa-dome-globe-6mm-cnc-24k": {
+   "name": "aa50224c932a43da",
+   "shortDescription": "1a0f136c43352c52",
+   "description": "f9fa5926e4d6ad52",
+   "specs": "44136fa355b3678a",
+   "photos": "510ad5a674ebce5b"
+  },
+  "aew-tnt-6mm-cnc-hd-zirconia": {
+   "name": "6a1c186edcb7e6eb",
+   "shortDescription": "9f29ab5b20e044d6",
+   "description": "1749fe596bd4c904",
+   "specs": "44136fa355b3678a",
+   "photos": "12914af738998e7c"
+  },
+  "aew-tbs-6mm-cnc-stacked-24k-gold": {
+   "name": "e2cfff8b4665bfc9",
+   "shortDescription": "fbbac1ea059f0d29",
+   "description": "a64d1c9dc3a981b7",
+   "specs": "44136fa355b3678a",
+   "photos": "3da00b41cb04b736"
+  },
+  "michigan-2mm-brass": {
+   "name": "8240f5170bfbecfb",
+   "shortDescription": "49a2ef8b763e3ecc",
+   "description": "e0675db94f3339f2",
+   "specs": "44136fa355b3678a",
+   "photos": "1f28343e05b6db13"
+  },
+  "big-gold-3d-cast-24k-gold": {
+   "name": "116d19c82e50d429",
+   "shortDescription": "dc6fdc79ee3e0e15",
+   "description": "f3e9e4502591ca6f",
+   "specs": "44136fa355b3678a",
+   "photos": "68ffa8d95c89eefb"
+  },
+  "4mm-cnc-super-bowl-24k-gold": {
+   "name": "6c61e0a44a73e145",
+   "shortDescription": "cfbae0d6abdd555d",
+   "description": "f32a6f45047df040",
+   "specs": "44136fa355b3678a",
+   "photos": "64214bac3afd1898"
+  },
+  "nwa-television-tv-6mm-cnc": {
+   "name": "8fe3ed56b156f5db",
+   "shortDescription": "07c579cc80877a9b",
+   "description": "a82e476497cc25e3",
+   "specs": "44136fa355b3678a",
+   "photos": "f7c41dd30e3292d3"
+  },
+  "wcw-cruiserweight-6mm-cnc-24k-gold": {
+   "name": "91036ecb167616a4",
+   "shortDescription": "5e9d419177d5398a",
+   "description": "fc2d099c2d4f7bf3",
+   "specs": "44136fa355b3678a",
+   "photos": "f5bed6ed20229c37"
+  },
+  "wf-smoking-skull-6mm-cnc-24k-gold": {
+   "name": "f072098cc4798dd4",
+   "shortDescription": "52aadbc389869c1d",
+   "description": "fba18e8f777ce3bd",
+   "specs": "44136fa355b3678a",
+   "photos": "d5f16d3960bbad8b"
+  },
+  "roh-ring-of-honor-6mm-cnc-24k-gold": {
+   "name": "de30c91d15a3be2f",
+   "shortDescription": "4f9bc36bf6935b25",
+   "description": "440f1251cced0ddd",
+   "specs": "44136fa355b3678a",
+   "photos": "7979bd5fd7c3a66d"
+  },
+  "wcw-tag-team-4mm-sd": {
+   "name": "c100698a336242f0",
+   "shortDescription": "70b39a9f0a62378d",
+   "description": "43e883bbd895892e",
+   "specs": "44136fa355b3678a",
+   "photos": "1fe9627263b4ba18"
+  },
+  "missouri-states-4mm-sd-beautiful-silver-chrome-hand-mate-leather-sealed-edge": {
+   "name": "923cbd6d5963007f",
+   "shortDescription": "7681baba3f109270",
+   "description": "8be580cda24f4bb1",
+   "specs": "44136fa355b3678a",
+   "photos": "b68d129e07e9e970"
+  },
+  "wf-big-eagle-6mm-cnc-24k-gold": {
+   "name": "d5797ed8005126b6",
+   "shortDescription": "79a9103069c68469",
+   "description": "73229f50dc385236",
+   "specs": "44136fa355b3678a",
+   "photos": "5e8cd846a4d6b6a7"
+  },
+  "nwa-western-states-6mm-cnc-hd-24k-gold": {
+   "name": "76bd0a6cce264ea1",
+   "shortDescription": "e582464a57dcd8de",
+   "description": "a3c535d80295c432",
+   "specs": "44136fa355b3678a",
+   "photos": "fca1fae6b6e5f67d"
+  },
+  "wf-intercontinental-ic-6mm-cnc-24k-gold": {
+   "name": "889381dd8aa47c57",
+   "shortDescription": "d88cdbd037e015b0",
+   "description": "4470b3d8ac9c93a3",
+   "specs": "44136fa355b3678a",
+   "photos": "5017a95f8bd1ab6c"
+  },
+  "10mm-cnc-24k-undisputed-custom-side-plates-and-leather-color-sealed-edge-leather-zirconia-": {
+   "name": "017f82925bd3bbaf",
+   "shortDescription": "758d7182a082489f",
+   "description": "55f5e4379fab1d01",
+   "specs": "44136fa355b3678a",
+   "photos": "420c0371190d7a44"
+  },
+  "nwa-united-states-6mm-cnc-24k-gold": {
+   "name": "ba00f043d207e0c4",
+   "shortDescription": "5b59c1927269750e",
+   "description": "6f1d7f7ce4ff1e94",
+   "specs": "44136fa355b3678a",
+   "photos": "0c1c8bcbe8ec72f6"
+  },
+  "wwe-oval-ic-intercontinental-custom-leather-printing-4mm-sd": {
+   "name": "88b9fbe24fd020fe",
+   "shortDescription": "22a15719d737c1b2",
+   "description": "bb9be37cb8bed9d8",
+   "specs": "44136fa355b3678a",
+   "photos": "fd26c96b12701adb"
+  },
+  "big-eagle-6mm-cnc-hd-24l-gold-upgraded": {
+   "name": "b890fd3dfe809cd3",
+   "shortDescription": "1290bd856951e4db",
+   "description": "cbc47c5314a02f6e",
+   "specs": "44136fa355b3678a",
+   "photos": "20dd377db1cc9b77"
+  },
+  "wwe-women-s-champions-6mm-cnc-24k-gold": {
+   "name": "bda2d560ca9fafc1",
+   "shortDescription": "1b98bd4aaf57bdc2",
+   "description": "6723b4e3d6f13001",
+   "specs": "44136fa355b3678a",
+   "photos": "35ab61f8af6d6fb5"
+  },
+  "north-american-6mm-cnc-24k-gold-dual-plated": {
+   "name": "8fc1ed5479492b51",
+   "shortDescription": "4b9d8c58289d28e6",
+   "description": "5269a100b8393f56",
+   "specs": "44136fa355b3678a",
+   "photos": "659da42f3d765962"
+  },
+  "16mm-red-universal-24k-gold": {
+   "name": "432896521faf1eec",
+   "shortDescription": "308acd64849d6a45",
+   "description": "14a935196ab9481c",
+   "specs": "44136fa355b3678a",
+   "photos": "a268788b35b4368a"
+  },
+  "aew-international-6mm-cnc-24k-gold": {
+   "name": "e2028220e68e82c0",
+   "shortDescription": "6a89b9a3e727fac8",
+   "description": "1e49b21cd21e60e9",
+   "specs": "44136fa355b3678a",
+   "photos": "f632f281162d455a"
+  },
+  "world-tag-team-heavyweight-4mm-3d-cast-24k-gold": {
+   "name": "d57d501ffed3bbbb",
+   "shortDescription": "08a0355443faf03c",
+   "description": "a4365aed9adc8ccc",
+   "specs": "44136fa355b3678a",
+   "photos": "a108813ca8400aa8"
+  },
+  "nwa-united-states-heavyweight-6mm-cnc-stacked-3d-eagles": {
+   "name": "fc31659498043a55",
+   "shortDescription": "5b108a8fda8e73a3",
+   "description": "d2ede1f1772263fa",
+   "specs": "44136fa355b3678a",
+   "photos": "975b8b7ddf8ea0b2"
+  },
+  "tna-x-division-6mm-cnc": {
+   "name": "dbcf2790db193103",
+   "shortDescription": "c6736856b7a0d996",
+   "description": "e4e7109fc7e948c6",
+   "specs": "44136fa355b3678a",
+   "photos": "14c8a7a6c0a3183b"
+  },
+  "nwa-television-tv-red-leather-6mm-cnc": {
+   "name": "dbbbc21c7ccae3fd",
+   "shortDescription": "318323dd1fc93316",
+   "description": "1839eb266f251d29",
+   "specs": "44136fa355b3678a",
+   "photos": "01f1ce31011a1d20"
+  },
+  "continental-crown-championship-belt": {
+   "name": "59f82edf2aa9b9dd",
+   "shortDescription": "d98b071ca86941e9",
+   "description": "ada0cde0b657a6a1",
+   "specs": "fba21d5dc69b8561",
+   "photos": "a4ca6ef9260276fa"
+  },
+  "stacked-gold-heavyweight-championship-belt": {
+   "name": "827b711ee55ab19c",
+   "shortDescription": "1b9db93923bf91dc",
+   "description": "164f4dd0c19073a6",
+   "specs": "86dcf37aa1193c9b",
+   "photos": "80003e894c7a9eb8"
+  },
+  "stone-set-world-championship-belt": {
+   "name": "4bcc4a4bbffc7d3d",
+   "shortDescription": "54648747fe846c1e",
+   "description": "7217885ea49609f1",
+   "specs": "240c8c001e12b5b6",
+   "photos": "600555a068d4519b"
+  },
+  "winged-eagle-style-championship-belt": {
+   "name": "7fee6c68b829781d",
+   "shortDescription": "8046f99da3343c98",
+   "description": "1b92399191ccac6a",
+   "specs": "12a6c957c9a123b8",
+   "photos": "42c775c84ab711b0"
+  },
+  "big-gold-platinum-heavyweight-championship-belt": {
+   "name": "fda087179f89a60b",
+   "shortDescription": "97b58ae9b6f39ae2",
+   "description": "3c2faf0028b49e43",
+   "specs": "dd5a8aa53de61a01",
+   "photos": "e403bc1c5106d8c0"
+  },
+  "big-gold-deep-engraved-heavyweight-belt": {
+   "name": "848b14e40fed8fa8",
+   "shortDescription": "44eb341456727732",
+   "description": "05a2c7b50b46ecbe",
+   "specs": "bde5bcc255d12695",
+   "photos": "5d6cd80c6dc705ee"
+  },
+  "modern-continental-heavyweight-championship-belt": {
+   "name": "26860a6e0452b857",
+   "shortDescription": "d6ff7fed516ba146",
+   "description": "56bf7e3fe9b1a6bb",
+   "specs": "b15f6f79d541ec2e",
+   "photos": "3371ea1ac8f2de59"
+  },
+  "oval-continental-championship-belt": {
+   "name": "a8548879e344f1ef",
+   "shortDescription": "6e77b189a09b5579",
+   "description": "53054634627b2f36",
+   "specs": "b1c933903fbc8fe2",
+   "photos": "cf79c10815d8f96b"
+  },
+  "cruiserweight-champion-style-belt": {
+   "name": "fc5e639122b87937",
+   "shortDescription": "b86d6f8c058a6ad4",
+   "description": "61f133022617c100",
+   "specs": "aa4e788b9b1eb62b",
+   "photos": "c6dff5f02dee6d94"
+  },
+  "world-television-gold-championship-belt": {
+   "name": "244b6a4807fa6daa",
+   "shortDescription": "a20b888c1ef9dc41",
+   "description": "e6fdd735c2bab959",
+   "specs": "de4e38e22860bf93",
+   "photos": "e68c6c14a080be9b"
+  },
+  "television-champion-silver-championship-belt": {
+   "name": "870df7c7b19b0893",
+   "shortDescription": "1a402cb4f1104247",
+   "description": "6e49544d83247274",
+   "specs": "beb9bf6c129e2b96",
+   "photos": "b12505ac90f88937"
+  },
+  "world-tag-team-silver-championship-belt": {
+   "name": "97bbd5707e34dca6",
+   "shortDescription": "f519a77f777b9286",
+   "description": "464c8bb1367bbc5b",
+   "specs": "beb9bf6c129e2b96",
+   "photos": "3b3319a464447201"
+  },
+  "extreme-silver-chrome-championship-belt": {
+   "name": "d05be59fcb32f2ee",
+   "shortDescription": "eafeeac565bd54aa",
+   "description": "477e7ab9877a196f",
+   "specs": "beb9bf6c129e2b96",
+   "photos": "04b07c5b08c0e316"
+  },
+  "national-eagle-championship-belt": {
+   "name": "f5766604f1356ffe",
+   "shortDescription": "612fc72430754bbf",
+   "description": "01749c32a01b1952",
+   "specs": "25548c7dbd9e7b9f",
+   "photos": "6d56c080ddf1dd60"
+  },
+  "stacked-world-gold-championship-belt": {
+   "name": "9d58f15187f37f7d",
+   "shortDescription": "07ec149dc2e6a750",
+   "description": "d519e0187d3f9ba4",
+   "specs": "a2298cf06180d81d",
+   "photos": "81371381e10bc243"
+  },
+  "united-states-champion-style-belt": {
+   "name": "b0bccfe56e946217",
+   "shortDescription": "06a847da23bc9739",
+   "description": "4dac0dbbbf7801a4",
+   "specs": "a2ab84fc4b408f9b",
+   "photos": "9743549c4d3754f7"
+  },
+  "hardcore-world-heavyweight-championship-belt": {
+   "name": "805b324bcb542457",
+   "shortDescription": "ff42cd5219bf9447",
+   "description": "a8917e1f67c70ffd",
+   "specs": "6b5e5c6fbe8e3fe2",
+   "photos": "12936e029f3773a9"
+  }
+ }
+}

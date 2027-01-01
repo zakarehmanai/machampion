@@ -6,7 +6,7 @@ import { formatPrice } from '@/lib/format';
 import { discountPercent } from '@/lib/pricing';
 
 const field =
-  'w-full rounded-[--radius-plate] border border-subtle/25 bg-canvas px-3 py-2 font-body text-sm text-ink placeholder:text-subtle/60 focus:border-primary focus:outline-none';
+  'w-full rounded-plate border border-subtle/25 bg-canvas px-3 py-2 font-body text-sm text-ink placeholder:text-subtle/60 focus:border-primary focus:outline-none';
 const label =
   'mb-1 block font-body text-2xs font-semibold uppercase tracking-[0.16em] text-subtle';
 
@@ -57,7 +57,7 @@ export default function VariantEditor({ variants, onChange }: Props) {
 
   if (variants.length === 0) {
     return (
-      <div className="rounded-[--radius-plate] border border-dashed border-subtle/30 p-6 text-center">
+      <div className="rounded-plate border border-dashed border-subtle/30 p-6 text-center">
         <p className="font-body text-sm font-semibold text-ink">No builds priced yet</p>
         <p className="mx-auto mt-2 max-w-md text-2xs leading-relaxed text-muted">
           Without builds this belt sells at the single price above. Add the ladder to charge a
@@ -68,14 +68,14 @@ export default function VariantEditor({ variants, onChange }: Props) {
           <button
             type="button"
             onClick={() => onChange(STANDARD_BUILD_LADDER.map((v) => ({ ...v })))}
-            className="rounded-[--radius-plate] bg-primary px-5 py-2.5 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-on-primary hover:bg-primary-hover"
+            className="rounded-plate bg-primary px-5 py-2.5 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-on-primary hover:bg-primary-hover"
           >
             Add the standard 4 builds
           </button>
           <button
             type="button"
             onClick={addBlank}
-            className="rounded-[--radius-plate] border border-subtle/40 px-5 py-2.5 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-ink hover:border-primary hover:text-link"
+            className="rounded-plate border border-subtle/40 px-5 py-2.5 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-ink hover:border-primary hover:text-link"
           >
             Add one build
           </button>
@@ -90,7 +90,7 @@ export default function VariantEditor({ variants, onChange }: Props) {
         const off = discountPercent(variant.originalPrice, variant.salePrice);
 
         return (
-          <div key={variant.id} className="rounded-[--radius-plate] border border-line p-4">
+          <div key={variant.id} className="rounded-plate border border-line p-4">
             <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr]">
               <div>
                 <label htmlFor={`v-name-${variant.id}`} className={label}>
@@ -148,7 +148,7 @@ export default function VariantEditor({ variants, onChange }: Props) {
                   name="variant-default"
                   checked={variant.isDefault === true}
                   onChange={() => setDefault(i)}
-                  className="h-3.5 w-3.5 accent-[--color-primary]"
+                  className="h-3.5 w-3.5 accent-primary"
                 />
                 Shown first
               </label>
@@ -158,7 +158,7 @@ export default function VariantEditor({ variants, onChange }: Props) {
                   type="checkbox"
                   checked={variant.inStock}
                   onChange={() => update(i, { inStock: !variant.inStock })}
-                  className="h-3.5 w-3.5 accent-[--color-primary]"
+                  className="h-3.5 w-3.5 accent-primary"
                 />
                 In stock
               </label>
@@ -185,7 +185,7 @@ export default function VariantEditor({ variants, onChange }: Props) {
         <button
           type="button"
           onClick={addBlank}
-          className="rounded-[--radius-plate] border border-subtle/40 px-5 py-2.5 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-ink hover:border-primary hover:text-link"
+          className="rounded-plate border border-subtle/40 px-5 py-2.5 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-ink hover:border-primary hover:text-link"
         >
           Add another build
         </button>

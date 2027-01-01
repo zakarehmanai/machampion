@@ -118,6 +118,7 @@ export async function POST(request: Request) {
              customer_name, customer_email, customer_phone, customer_note,
              tracking_carrier, tracking_number,
              payment_method, payment_verified,
+             to_jsonb(orders) -> 'shipping_address' AS shipping_address,
              created_at, updated_at
       FROM orders
       WHERE reference = ${reference}

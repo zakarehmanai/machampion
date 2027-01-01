@@ -5,7 +5,7 @@ type Variant = 'primary' | 'secondary' | 'ghost';
 type Size = 'md' | 'lg';
 
 const base =
-  'inline-flex items-center justify-center gap-2 font-display uppercase tracking-wide transition-colors duration-200 disabled:opacity-50 disabled:pointer-events-none';
+  'inline-flex items-center justify-center gap-2 rounded-plate font-display uppercase tracking-wide transition-colors duration-200 disabled:opacity-50 disabled:pointer-events-none';
 
 const variants: Record<Variant, string> = {
   // Oxblood carries the action. The gold sheen still travels across it on

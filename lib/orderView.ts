@@ -1,4 +1,5 @@
 import 'server-only';
+import { addressHint, readAddress } from './deliveryAddress';
 
 /**
  * Turning a stored order row into what a customer is allowed to see.
@@ -38,6 +39,7 @@ export interface OrderRowForView {
   tracking_number: string | null;
   payment_method: string | null;
   payment_verified: boolean;
+  shipping_address: unknown;
   created_at: string | Date;
   updated_at: string | Date;
 }
@@ -68,11 +70,13 @@ export interface OrderItemView {
   name: string;
   quantity: number;
   variantName: string | null;
+  /** Size, leather and engraving. Empty in the summary: an engraving is often a name. */
+  options: string[];
   unitPrice: number | null;
   total: number | null;
 }
 
-function viewItems(raw: unknown, withPrices: boolean): OrderItemView[] {
+function viewItems(raw: unknown, detailed: boolean): OrderItemView[] {
   if (!Array.isArray(raw)) return [];
 
   return raw.slice(0, 50).map((entry) => {
@@ -81,8 +85,12 @@ function viewItems(raw: unknown, withPrices: boolean): OrderItemView[] {
       name: String(item.name ?? 'Item'),
       quantity: Number(item.quantity) || 1,
       variantName: typeof item.variantName === 'string' ? item.variantName : null,
-      unitPrice: withPrices && typeof item.unitPrice === 'number' ? item.unitPrice : null,
-      total: withPrices && typeof item.total === 'number' ? item.total : null,
+      options:
+        detailed && Array.isArray(item.specLines)
+          ? item.specLines.filter((line): line is string => typeof line === 'string')
+          : [],
+      unitPrice: detailed && typeof item.unitPrice === 'number' ? item.unitPrice : null,
+      total: detailed && typeof item.total === 'number' ? item.total : null,
     };
   });
 }
@@ -118,12 +126,16 @@ function paymentSummary(row: OrderRowForView): { label: string; settled: boolean
   };
 }
 
+/** A custom belt request that has no price yet. Nothing has been ordered or charged. */
+const awaitingQuote = (row: OrderRowForView) =>
+  row.kind === 'build' && row.status === 'new' && Number(row.subtotal) === 0;
+
 export function summaryView(row: OrderRowForView) {
   const stage = ORDER_STAGES[row.status] ?? ORDER_STAGES.new!;
   return {
     reference: row.reference,
     stage: stage.label,
-    detail: stage.detail,
+    detail: awaitingQuote(row) ? 'We have your request and will send you a written price.' : stage.detail,
     step: stage.step,
     totalSteps: TOTAL_ORDER_STEPS,
     placedAt: new Date(row.created_at).toISOString(),
@@ -150,16 +162,23 @@ function maskPhone(phone: string): string {
 }
 
 export function detailView(row: OrderRowForView) {
-  const payment = paymentSummary(row);
+  // "Total $0, awaiting confirmation" is how this used to read before we had quoted.
+  const priced = !awaitingQuote(row);
+  const address = readAddress(row.shipping_address);
+  const stillToSend = !['shipped', 'completed', 'cancelled'].includes(row.status);
 
   return {
     ...summaryView(row),
     detailed: true as const,
     items: viewItems(row.items, true),
-    subtotal: Number(row.subtotal),
+    subtotal: priced ? Number(row.subtotal) : undefined,
     currency: row.currency,
-    payment,
+    payment: priced ? paymentSummary(row) : undefined,
     note: row.customer_note,
+    // Town and country only, for the same reason as the masked contact details.
+    deliverTo: address ? addressHint(address) : null,
+    /** Paid on the site, before the form asked for an address. */
+    addressMissing: !address && stillToSend && ['crypto', 'paypal'].includes(row.payment_method ?? ''),
     customer: {
       name: row.customer_name,
       /*

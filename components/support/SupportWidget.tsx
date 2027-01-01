@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { PlateMark } from '@/components/layout/Logo';
 import { CloseIcon, WhatsAppIcon } from '@/components/ui/Icons';
+import { useScrolled, WAIT_ON_PHONES } from '@/lib/useScrolled';
 import {
   hasActiveConversation,
   lastConfirmedId,
@@ -82,6 +83,7 @@ export default function SupportWidget({ enabled, responseTime }: Props) {
   const [unread, setUnread] = useState(0);
   const [peek, setPeek] = useState<string | null>(null);
   const [closing, setClosing] = useState(false);
+  const moved = useScrolled();
 
   const visible = open && !onAdmin && enabled;
   const visibleRef = useRef(visible);
@@ -368,7 +370,11 @@ export default function SupportWidget({ enabled, responseTime }: Props) {
   return (
     <>
       {/* Launcher */}
-      <div className="support-launcher fixed bottom-4 right-4 z-[65] flex flex-col items-end gap-2">
+      <div
+        className={`support-launcher fixed bottom-4 right-4 z-30 flex flex-col items-end gap-2 transition motion-reduce:transition-none ${
+          moved || visible || unread > 0 || peek || messages.length > 0 ? '' : WAIT_ON_PHONES
+        }`}
+      >
         {peek && !visible && (
           <div className="support-peek relative max-w-[16rem] rounded-[14px] bg-surface p-3 pr-8 text-sm shadow-xl ring-1 ring-line">
             <button
@@ -403,7 +409,7 @@ export default function SupportWidget({ enabled, responseTime }: Props) {
         >
           {visible ? <CloseIcon className="h-6 w-6" /> : <ChatIcon className="h-7 w-7" />}
           {unread > 0 && !visible && (
-            <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-[0.6875rem] font-bold leading-none text-on-accent ring-2 ring-canvas">
+            <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-xs font-bold leading-none text-on-accent ring-2 ring-canvas">
               {unread > 9 ? '9+' : unread}
             </span>
           )}
@@ -506,7 +512,7 @@ export default function SupportWidget({ enabled, responseTime }: Props) {
                 autoFocus
                 placeholder="Write a message…"
               />
-              <p className="bg-surface px-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))] text-center text-[0.6875rem] text-subtle sm:pb-2">
+              <p className="bg-surface px-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))] text-center text-2xs text-subtle sm:pb-2">
                 Never send card numbers or passwords here.
               </p>
             </>
@@ -784,7 +790,7 @@ function StartForm({
       >
         {busy ? 'Starting…' : 'Start chat'}
       </button>
-      <p className="mt-3 text-center text-[0.6875rem] leading-relaxed text-subtle">
+      <p className="mt-3 text-center text-2xs leading-relaxed text-subtle">
         Never share card numbers or passwords. We will never ask for them.
       </p>
     </form>

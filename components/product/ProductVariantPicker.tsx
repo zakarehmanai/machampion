@@ -52,7 +52,7 @@ export default function ProductVariantPicker({
               />
               <label
                 htmlFor={id}
-                className={`flex cursor-pointer flex-col items-center gap-0.5 rounded-[--radius-plate] border px-3 py-2.5 text-center transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:cursor-not-allowed peer-disabled:opacity-40 ${
+                className={`flex cursor-pointer flex-col items-center gap-0.5 rounded-plate border px-3 py-2.5 text-center transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:cursor-not-allowed peer-disabled:opacity-40 ${
                   checked ? 'border-primary bg-primary/5' : 'border-subtle/25 hover:border-subtle/60'
                 }`}
               >

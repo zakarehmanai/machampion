@@ -1,30 +1,50 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CloseIcon } from '@/components/ui/Icons';
+import { usePathname } from 'next/navigation';
+import { CloseIcon, WhatsAppIcon } from '@/components/ui/Icons';
+import { openSupport } from '@/lib/support/client';
+import { useDialog } from '@/lib/useDialog';
+import { whatsAppHref } from '@/lib/site';
 
 const SESSION_KEY = 'ma-exit-shown';
 
 /**
- * Exit-intent newsletter prompt.
+ * True when this visit has already seen it. Some browsers block storage and
+ * throw here. We could not remember showing it then, so it is never shown.
+ */
+function alreadyShown(): boolean {
+  try {
+    return window.sessionStorage.getItem(SESSION_KEY) !== null;
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * One offer of help before a visitor leaves.
+ *
+ * This used to ask for an email address, answer "You're on the list", and
+ * store nothing: no mailing list is connected. It now offers the two things
+ * that do work, the support chat and WhatsApp.
  *
  * Rules, because this pattern is usually done badly:
  *  - Once per session, tracked in sessionStorage.
  *  - Desktop pointer devices only. On touch there is no "moving to the close
  *    button" signal, so the same trigger fires on ordinary scrolling.
- *  - Never before 20 seconds — an exit-intent popup on a bounce is just an
- *    interruption.
- *  - Escape closes it, focus is not trapped away from the page content.
+ *  - Never before 20 seconds: an interruption on a bounce helps nobody.
+ *  - Never while paying, and never in the admin panel or the account pages.
  */
-export default function ExitIntentModal() {
+export default function ExitIntentModal({ chat }: { chat: boolean }) {
   const [open, setOpen] = useState(false);
-  const [email, setEmail] = useState('');
-  const [done, setDone] = useState(false);
+  const whatsApp = whatsAppHref('Hi, can you help me choose a championship belt?');
+  const showing = open && (chat || whatsApp !== null);
+  const panel = useDialog(showing, () => setOpen(false));
+  const pathname = usePathname();
+  const quiet = /^\/(admin|cart|order-confirmation|account|reset-password)/.test(pathname ?? '');
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (window.sessionStorage.getItem(SESSION_KEY)) return;
-
+    if (quiet || alreadyShown()) return;
     // Touch and coarse pointers get no exit-intent at all.
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
@@ -34,8 +54,8 @@ export default function ExitIntentModal() {
     }, 20_000);
 
     const onLeave = (e: MouseEvent) => {
-      // Only when the cursor exits through the TOP of the viewport.
-      if (!armed || e.clientY > 4) return;
+      // Only when the cursor leaves the page through the TOP of the window.
+      if (!armed || e.relatedTarget !== null || e.clientY > 4) return;
       setOpen(true);
       window.sessionStorage.setItem(SESSION_KEY, '1');
       document.removeEventListener('mouseout', onLeave);
@@ -46,92 +66,69 @@ export default function ExitIntentModal() {
       window.clearTimeout(armTimer);
       document.removeEventListener('mouseout', onLeave);
     };
-  }, []);
+  }, [quiet]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
-
-  if (!open) return null;
+  if (!showing) return null;
 
   return (
     <div className="fixed inset-0 z-[85] flex items-center justify-center p-4">
       <button
         type="button"
-        aria-label="Close"
+        tabIndex={-1}
+        aria-hidden="true"
         onClick={() => setOpen(false)}
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        className="absolute inset-0 cursor-default bg-black/70"
       />
 
       <div
+        ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby="exit-title"
-        className="border-plate relative w-full max-w-md rounded-[--radius-plate] bg-surface p-8"
+        className="border-plate relative w-full max-w-md rounded-plate bg-surface p-8"
       >
         <button
           type="button"
           onClick={() => setOpen(false)}
           aria-label="Close"
-          className="absolute right-3 top-3 grid h-9 w-9 place-items-center text-subtle hover:text-ink"
+          className="absolute right-3 top-3 grid h-10 w-10 place-items-center text-subtle hover:text-ink"
         >
           <CloseIcon className="h-5 w-5" />
         </button>
 
-        <span aria-hidden="true" className="mb-5 block h-px w-14 bg-plated" />
+        <h2 id="exit-title" className="pr-8 text-2xl text-ink">
+          Not sure which belt to choose?
+        </h2>
+        <p className="mt-3 text-base leading-relaxed text-muted">
+          Tell us what it is for and your budget. We will suggest a build and give you a price.
+        </p>
 
-        {done ? (
-          <>
-            <h2 id="exit-title" className="text-2xl text-ink">
-              You&rsquo;re on the list
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted">
-              We&rsquo;ll be in touch when the next giveaway opens.
-            </p>
-          </>
-        ) : (
-          <>
-            <h2 id="exit-title" className="text-2xl text-ink">
-              Before you go
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted">
-              Join the list for new builds, workshop notes and belt giveaways. No spam, and one
-              click to leave.
-            </p>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                // TODO: no mailing-list provider is connected yet. The address
-                // is NOT stored anywhere — see TODO-BEFORE-LAUNCH.md.
-                setDone(true);
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          {chat && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                openSupport({ topic: 'product' });
               }}
-              className="mt-6 flex flex-col gap-3 sm:flex-row"
+              className="flex-1 rounded-plate bg-primary px-5 py-3 font-display text-sm uppercase tracking-wide text-on-primary hover:bg-primary-hover"
             >
-              <label htmlFor="exit-email" className="sr-only">
-                Email address
-              </label>
-              <input
-                id="exit-email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="min-w-0 flex-1 rounded-[--radius-plate] border border-subtle/25 bg-canvas px-4 py-3 font-body text-sm text-ink placeholder:text-subtle/60 focus:border-primary focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="shrink-0 rounded-[--radius-plate] bg-primary px-6 py-3 font-display text-sm uppercase tracking-wide text-on-primary hover:bg-primary-hover"
-              >
-                Join
-              </button>
-            </form>
-          </>
-        )}
+              Ask in the chat
+            </button>
+          )}
+          {whatsApp && (
+            <a
+              href={whatsApp}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setOpen(false)}
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-plate border border-subtle/40 px-5 py-3 font-display text-sm uppercase tracking-wide text-ink hover:border-primary hover:text-link"
+            >
+              <WhatsAppIcon className="h-4 w-4" />
+              WhatsApp us
+            </a>
+          )}
+        </div>
       </div>
     </div>
   );

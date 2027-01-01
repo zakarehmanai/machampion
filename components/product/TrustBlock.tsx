@@ -1,4 +1,5 @@
 import { site, whatsAppHref } from '@/lib/site';
+import { listText } from '@/lib/format';
 import { WhatsAppIcon } from '@/components/ui/Icons';
 
 /**
@@ -18,33 +19,38 @@ export default function TrustBlock({ productName }: { productName: string }) {
 
   if (site.shipping.freeTo.length > 0) {
     lines.push(
-      `Free shipping to ${site.shipping.freeTo.join(', ')}${
-        site.shipping.worldwide ? ', delivered worldwide' : ''
+      `Free shipping to the ${listText(site.shipping.freeTo)}${
+        site.shipping.worldwide ? '. We deliver to other countries too' : ''
       }`
     );
   } else if (site.shipping.worldwide) {
     lines.push('Delivered worldwide');
   }
 
-  const { customBuildDays, shippingDays } = site.leadTimes;
-  if (customBuildDays) lines.push(`Built in ${customBuildDays}`);
-  if (shippingDays) lines.push(`Shipping takes ${shippingDays}`);
-
+  /*
+   * These two lines were missing from the page: this block read an older,
+   * empty setting, so the times customers ask about most were only shown in a
+   * tab further down.
+   */
+  lines.push(`Made in ${site.fulfilment.processingTime}, then delivered in ${site.fulfilment.shippingTime.replace(' after dispatch', '')}`);
   lines.push('Made by hand in our own workshop');
+  if (site.warranty.available && site.warranty.replacement) {
+    lines.push('Replacement or exchange if it arrives with a manufacturing fault');
+  }
 
   const methods = [
     site.paypalManual.email ? 'PayPal' : null,
     site.cryptoWallets.length > 0 ? 'crypto (USDT)' : null,
     site.whatsapp ? 'WhatsApp order' : null,
   ].filter(Boolean);
-  if (methods.length > 0) lines.push(`Pay by ${methods.join(', ')}`);
+  if (methods.length > 0) lines.push(`Pay by ${listText(methods.filter((m): m is string => m !== null), 'or')}`);
 
   lines.push('Every payment is checked by a person before your belt is started');
 
   const ask = whatsAppHref(`Hi, I have a question about the ${productName}.`);
 
   return (
-    <div className="mt-6 rounded-[--radius-plate] border border-line p-4">
+    <div className="mt-6 rounded-plate border border-line p-4">
       <ul className="flex flex-col gap-2">
         {lines.map((line) => (
           <li key={line} className="flex gap-2.5 text-sm leading-snug text-muted">

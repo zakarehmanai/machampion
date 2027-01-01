@@ -1,126 +1,106 @@
-import Image from 'next/image';
+import Link from 'next/link';
 import Button from '@/components/ui/Button';
 import { site } from '@/lib/site';
+import { formatPrice, listText } from '@/lib/format';
+import { getShopProducts } from '@/lib/products';
+import { toCard } from '@/lib/card';
+import { ALL_BELTS_SLUG } from '@/lib/tiers';
 
 /**
- * Hero — display case under a spotlight.
+ * The belt at the top of the site. One of our own, chosen because no
+ * promotion's name or logo is visible on it. To change it, run
+ * scripts/make-brand-images.mjs with another photo and update this block.
  *
- * The brief calls for one belt lit against black. We do not yet hold a
- * launch-safe hero photograph: all 24 supplied photos show live third-party
- * marks and were scoped to the custom gallery only (see PLACEHOLDER-IMAGES.md).
- *
- * So this renders the lit-plinth treatment with a typographic centrepiece, and
- * upgrades to a photographic hero the moment one exists — set HERO_IMAGE and
- * nothing else changes.
+ * `slug` adds a caption linking to the belt, and only while it is on sale.
  */
-const HERO_IMAGE: { src: string; alt: string } | null = null; // TODO: client hero shot
+const HERO = {
+  src: '/hero/gold-eagle-championship-belt.webp',
+  small: '/hero/gold-eagle-championship-belt-720.webp',
+  alt: 'Championship belt with a cast gold eagle centre plate, two clear stones and matching side plates on a tooled burgundy leather strap',
+  slug: 'world-tag-team-heavyweight-4mm-3d-cast-24k-gold',
+  caption: 'Gold eagle belt on burgundy leather',
+};
 
-export default function Hero() {
+export default async function Hero() {
+  const products = await getShopProducts();
+  const cards = products.map(toCard);
+  const shown = cards.find((c) => c.slug === HERO.slug);
+  const lowest = Math.min(...cards.map((c) => c.from ?? c.price));
+  const cheapest = Number.isFinite(lowest) ? lowest : null;
+
+  const facts = [
+    `Free shipping to the ${listText(site.shipping.freeTo)}`,
+    `Ready to ship in ${site.fulfilment.processingTime}`,
+    ...(site.warranty.available ? ['Warranty against manufacturing faults'] : []),
+  ];
+
   return (
-    <section className="relative isolate overflow-hidden bg-canvas" aria-labelledby="hero-title">
-      {/* Spotlight: a single cone falling on the plinth. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10"
-        style={{
-          background:
-            'radial-gradient(120% 80% at 50% -10%, color-mix(in srgb, var(--color-gold-hi) 22%, transparent) 0%, color-mix(in srgb, var(--color-gold) 8%, transparent) 28%, transparent 62%)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-56"
-        style={{
-          background:
-            'linear-gradient(to top, color-mix(in srgb, var(--color-primary) 16%, transparent), transparent)',
-        }}
-      />
-
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 pb-20 pt-16 sm:px-6 sm:pb-24 sm:pt-20 lg:grid-cols-2 lg:items-center lg:gap-8 lg:pb-28 lg:pt-24">
-        {/* Copy */}
-        <div className="reveal max-w-xl">
-          <p className="mb-5 font-body text-2xs font-semibold uppercase tracking-[0.24em] text-subtle">
-            In-house manufacturing · Worldwide shipping
-          </p>
-
-          <h1
-            id="hero-title"
-            className="text-4xl leading-[0.92] text-ink sm:text-5xl lg:text-6xl"
-          >
-            Custom championship
-            <br />
-            belts, <span className="text-plated">built by hand</span>
+    <section className="border-b border-line bg-canvas" aria-labelledby="hero-title">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-9 px-4 pb-14 pt-9 sm:px-6 sm:pb-16 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-center lg:gap-14 lg:pb-20 lg:pt-16">
+        <div className="max-w-xl">
+          <h1 id="hero-title" className="text-4xl leading-[0.94] text-ink sm:text-5xl lg:text-[4.25rem]">
+            Custom championship belts, <span className="text-plated">built by hand</span>
           </h1>
 
-          <p className="mt-6 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
-            Real cowhide. Deep-etched metal. True 24k gold plating. Every belt is cut,
-            plated and stitched in our own workshop — replica title belts, custom designs,
-            boxing, MMA and fantasy league trophies.
+          <p className="mt-5 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
+            {cards.length > 0 ? `Choose one of our ${cards.length} designs or send us your own.` : 'Send us your design.'}{' '}
+            We cut and plate the metal and stitch the leather strap in our own workshop.
+            {cheapest !== null && ` Belts start at ${formatPrice(cheapest)}.`}
           </p>
 
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Button href="/build" size="lg">
-              Build Your Belt
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Button href={`/collections/${ALL_BELTS_SLUG}`} size="lg">
+              Shop all belts
             </Button>
-            <Button href="/collections" variant="secondary" size="lg">
-              Shop Collections
+            <Button href="/build" variant="secondary" size="lg">
+              Design your own
             </Button>
           </div>
 
-          {site.claims.freeDigitalProof && (
-            <p className="mt-7 text-2xs uppercase tracking-[0.16em] text-subtle">
-              Free design proof before production
-            </p>
+          <ul className="mt-8 flex flex-col gap-2 text-sm text-muted">
+            {facts.map((fact) => (
+              <li key={fact} className="flex items-center gap-2.5">
+                <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
+                {fact}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <figure className="order-first lg:order-none">
+          <div className="border-plate relative aspect-[16/10] overflow-hidden rounded-plate bg-surface">
+            {/*
+              A plain img because next/image cannot offer two sizes while the
+              image optimizer is off (see next.config.ts). Phones get the 720px
+              copy, which looks the same at that size and is a third lighter:
+              `sizes` says 55vw so that a screen with three dots per pixel
+              does not ask for the big one.
+            */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- see above */}
+            <img
+              src={HERO.src}
+              srcSet={`${HERO.small} 720w, ${HERO.src} 922w`}
+              sizes="(min-width: 641px) and (max-width: 1023px) 100vw, 55vw"
+              width={922}
+              height={576}
+              alt={HERO.alt}
+              fetchPriority="high"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </div>
+          {shown && (
+            <figcaption className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm text-muted">
+              <span>{HERO.caption}</span>
+              <Link
+                href={`/products/${shown.slug}`}
+                className="text-link underline decoration-link/35 underline-offset-4 hover:decoration-link"
+              >
+                See this belt, {formatPrice(shown.price, shown.currency)}
+              </Link>
+            </figcaption>
           )}
-        </div>
-
-        {/* Plinth */}
-        <div className="relative">
-          <div className="border-plate plate-sheen relative aspect-[4/3] overflow-hidden rounded-[--radius-plate] bg-surface">
-            {HERO_IMAGE ? (
-              <Image
-                src={HERO_IMAGE.src}
-                alt={HERO_IMAGE.alt}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
-            ) : (
-              <div className="leather-grain grid h-full place-items-center px-6 text-center">
-                <div>
-                  <span
-                    aria-hidden="true"
-                    className="mx-auto mb-6 block h-px w-24 bg-plated"
-                  />
-                  <p className="font-display text-2xl uppercase leading-none text-ink sm:text-3xl">
-                    24k gold over
-                    <br />
-                    <span className="text-plated">deep-etched metal</span>
-                  </p>
-                  <p className="mx-auto mt-5 max-w-xs text-sm leading-relaxed text-muted">
-                    4mm and 6mm plates, machine-cut from solid stock and set on
-                    sealed-edge cowhide.
-                  </p>
-                  <span
-                    aria-hidden="true"
-                    className="mx-auto mt-6 block h-px w-24 bg-plated"
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Reflection under the plinth */}
-          <div
-            aria-hidden="true"
-            className="mx-auto h-16 w-[86%] rounded-b-full"
-            style={{
-              background:
-                'radial-gradient(60% 100% at 50% 0%, color-mix(in srgb, var(--color-gold) 18%, transparent), transparent 70%)',
-            }}
-          />
-        </div>
+        </figure>
       </div>
     </section>
   );

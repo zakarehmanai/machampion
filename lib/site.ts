@@ -48,12 +48,17 @@ export interface SiteConfig {
 
   shipping: {
     freeTo: string[];
+    /** The same countries as two-letter codes, for structured data. */
+    freeToCodes: string[];
     worldwide: boolean;
   };
 
   fulfilment: {
     processingTime: string;
     shippingTime: string;
+    /** The same two figures as [shortest, longest] days, for structured data. */
+    processingDays: readonly [number, number];
+    shippingDays: readonly [number, number];
   };
 
   /**
@@ -132,12 +137,20 @@ export interface SiteConfig {
   };
 }
 
+/*
+ * Days from a checked payment to dispatch, and from dispatch to delivery. The
+ * text on the site and the figures given to search engines are both made from
+ * these two lines, so they always agree.
+ */
+const PROCESSING_DAYS = [7, 8] as const;
+const SHIPPING_DAYS = [4, 5] as const;
+
 export const site: SiteConfig = {
   name: 'M.A Champions Belts',
   legalName: 'M.A Champions Belts',
   tagline: 'Championship belts, built by hand',
   description:
-    'Custom championship belts and replica title belts, made in-house from real cowhide and deep-etched metal with 24k gold plating. Design your own belt or shop our collections.',
+    'Custom championship belts and replica title belts, made in-house from real cowhide and deep-etched metal with 24K gold plating. Design your own belt or shop our collections.',
   // The live domain. Feeds canonical URLs, the sitemap and structured data —
   // it must match the domain actually served or every canonical points at a
   // site that does not exist. Override per-environment with SITE_URL.
@@ -186,6 +199,7 @@ export const site: SiteConfig = {
   shipping: {
     // Safe to state: supplied by the client in the project brief.
     freeTo: ['USA', 'Canada', 'UK'],
+    freeToCodes: ['US', 'CA', 'GB'],
     worldwide: true,
   },
 
@@ -195,8 +209,10 @@ export const site: SiteConfig = {
    * Change these once here and every product updates.
    */
   fulfilment: {
-    processingTime: '7–8 days',
-    shippingTime: '4–5 business days after dispatch',
+    processingTime: `${PROCESSING_DAYS[0]}–${PROCESSING_DAYS[1]} days`,
+    shippingTime: `${SHIPPING_DAYS[0]}–${SHIPPING_DAYS[1]} business days after dispatch`,
+    processingDays: PROCESSING_DAYS,
+    shippingDays: SHIPPING_DAYS,
   },
 
   /*

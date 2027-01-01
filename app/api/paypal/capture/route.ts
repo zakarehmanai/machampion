@@ -5,6 +5,9 @@ import { db } from '@/lib/db';
 import { ensureOrdersTable } from '@/lib/db-schema';
 import { getAllProducts } from '@/lib/products';
 import { authoritativeLineTotal } from '@/lib/pricing';
+import { chosenOptions } from '@/lib/orderOptions';
+import { readAddress } from '@/lib/deliveryAddress';
+import { site } from '@/lib/site';
 import { createOrderAccessToken } from '@/lib/orderAccess';
 import { linkPlacedOrderToSupport } from '@/lib/support/orders';
 
@@ -23,8 +26,31 @@ interface CaptureResponse {
     payments?: {
       captures?: { id: string; status: string; amount: { value: string; currency_code: string } }[];
     };
-    shipping?: { address?: Record<string, string> };
+    shipping?: { name?: { full_name?: string }; address?: Record<string, string> };
   }[];
+}
+
+/** PayPal asks the customer for an address and sends it with the payment. */
+function addressFromPayPal(capture: CaptureResponse) {
+  const shipping = capture.purchase_units?.[0]?.shipping;
+  const from = shipping?.address;
+  if (!from) return null;
+
+  const code = from.country_code ?? '';
+  const free = site.shipping.freeToCodes.indexOf(code);
+  return readAddress({
+    name: shipping?.name?.full_name,
+    street: [from.address_line_1, from.address_line_2].filter(Boolean).join('\n'),
+    city: from.admin_area_2,
+    region: from.admin_area_1,
+    postcode: from.postal_code,
+    country:
+      free >= 0
+        ? site.shipping.freeTo[free]
+        : /^[A-Z]{2}$/.test(code)
+          ? new Intl.DisplayNames(['en'], { type: 'region' }).of(code)
+          : code,
+  });
 }
 
 function makeReference(): string {
@@ -113,7 +139,7 @@ export async function POST(request: Request) {
       quantity,
       unitPrice: priced.unitPrice,
       total: priced.total,
-      specLines: [],
+      specLines: chosenOptions(line.specLines, priced.variant ? product.variantLabel ?? 'Build' : null),
     });
   }
 
@@ -123,6 +149,7 @@ export async function POST(request: Request) {
   const payerName = [capture.payer?.name?.given_name, capture.payer?.name?.surname]
     .filter(Boolean)
     .join(' ');
+  const address = addressFromPayPal(capture);
 
   const sql = db();
   if (sql) {
@@ -132,7 +159,7 @@ export async function POST(request: Request) {
         INSERT INTO orders (
           reference, kind, channel, status,
           customer_name, customer_email, customer_phone, customer_note,
-          items, subtotal, currency, admin_note
+          items, subtotal, currency, shipping_address, admin_note
         ) VALUES (
           ${reference},
           'cart',
@@ -145,6 +172,7 @@ export async function POST(request: Request) {
           ${JSON.stringify(items)},
           ${paidAmount},
           ${currency},
+          ${address ? JSON.stringify(address) : null},
           ${
             mismatch
               ? `REVIEW: captured ${paidAmount} but cart recomputed to ${expected}. PayPal capture ${paid?.id}.`

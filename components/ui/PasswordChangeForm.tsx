@@ -74,13 +74,13 @@ export default function PasswordChangeForm({
   };
 
   const field =
-    'w-full rounded-[--radius-plate] border border-subtle/25 bg-canvas px-4 py-2.5 font-body text-sm text-ink focus:border-primary focus:outline-none';
+    'w-full rounded-plate border border-subtle/25 bg-canvas px-4 py-2.5 font-body text-sm text-ink focus:border-primary focus:outline-none';
   const label =
     'mb-1.5 block font-body text-2xs font-semibold uppercase tracking-[0.2em] text-subtle';
 
   if (done) {
     return (
-      <div role="status" className="max-w-md rounded-[--radius-plate] border border-line p-5">
+      <div role="status" className="max-w-md rounded-plate border border-line p-5">
         <p className="font-body text-sm font-semibold text-ink">Password changed</p>
         {afterNote && <div className="mt-2 text-2xs leading-relaxed text-muted">{afterNote}</div>}
         <button
@@ -163,7 +163,7 @@ export default function PasswordChangeForm({
       <button
         type="submit"
         disabled={busy || !next || !confirm}
-        className="mt-5 rounded-[--radius-plate] bg-primary px-6 py-3 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
+        className="mt-5 rounded-plate bg-primary px-6 py-3 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
       >
         {busy ? 'Saving…' : submitLabel}
       </button>

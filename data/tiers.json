@@ -91,7 +91,7 @@
         "etching": "Deep etch",
         "leather": "Real cowhide",
         "stones": "Optional",
-        "bestFor": "Replica titles where detail matters",
+        "bestFor": "Display belts where fine detail matters",
         "weight": null,
         "leadTime": null
       },
@@ -105,16 +105,16 @@
       "priceFloor": 224.99,
       "competitorFloor": 249.99,
       "undercutPct": 10,
-      "blurb": "True 24k gold plating over a polished base. Warmer and deeper than the yellow lacquer most sellers use.",
+      "blurb": "True 24K gold plating over a polished base. Warmer and deeper in colour than yellow lacquer.",
       "specBullets": [
-        "24k gold plating over polished nickel",
+        "24K gold plating over polished nickel",
         "Contrast silver inlay detail",
         "Real cowhide leather strap"
       ],
       "confirmed": false,
       "compare": {
         "plateMetal": "Zinc or brass core",
-        "plating": "True 24k gold over polished nickel",
+        "plating": "True 24K gold over polished nickel",
         "etching": "Deep etch",
         "leather": "Real cowhide",
         "stones": "Optional",
@@ -134,16 +134,16 @@
       "specBullets": [
         "CNC/HD deep machine etching",
         "4mm and 6mm plate thickness",
-        "24k gold plating, sealed-edge cowhide"
+        "24K gold plating, sealed-edge cowhide"
       ],
       "confirmed": true,
       "compare": {
         "plateMetal": "CNC-machined from solid stock",
-        "plating": "24k gold, multi-tone",
+        "plating": "24K gold, multi-tone",
         "etching": "HD/CNC deep machine etch",
         "leather": "Sealed-edge cowhide",
         "stones": "Cubic zirconia available",
-        "bestFor": "Screen-accurate replicas and flagship builds",
+        "bestFor": "Collectors, title matches and display cases",
         "weight": null,
         "leadTime": null
       },

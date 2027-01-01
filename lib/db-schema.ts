@@ -202,6 +202,13 @@ export async function ensureOrdersTable(sql: SqlTag) {
   await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_network TEXT`;
   await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_verified BOOLEAN NOT NULL DEFAULT FALSE`;
 
+  /*
+   * Where the belt goes, as in lib/deliveryAddress.ts. Until the first order
+   * after this was added, the column does not exist, so pages that read it go
+   * through to_jsonb(orders), which answers null instead of failing.
+   */
+  await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_address JSONB`;
+
   // Customer lookups hit this on every /track-order submission.
   await sql`CREATE INDEX IF NOT EXISTS orders_reference_idx ON orders (reference)`;
 

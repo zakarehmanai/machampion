@@ -17,6 +17,12 @@
 
 import type { Product, ProductVariant } from './types';
 
+/** The pricing fields of a product. Lets a page send the browser only these. */
+export type Priceable = Pick<
+  Product,
+  'price' | 'salePrice' | 'originalPrice' | 'currency' | 'variants'
+>;
+
 export interface ResolvedPrice {
   /** The price actually charged. */
   current: number;
@@ -30,11 +36,11 @@ export interface ResolvedPrice {
 }
 
 /** Variants a product actually has. Always an array, never undefined. */
-export function getVariants(product: Product): ProductVariant[] {
+export function getVariants(product: Pick<Product, 'variants'>): ProductVariant[] {
   return product.variants ?? [];
 }
 
-export function hasVariants(product: Product): boolean {
+export function hasVariants(product: Pick<Product, 'variants'>): boolean {
   return getVariants(product).length > 0;
 }
 
@@ -47,7 +53,7 @@ export function hasVariants(product: Product): boolean {
  * every card would headline the entry price against a picture of something
  * dearer.
  */
-export function defaultVariant(product: Product): ProductVariant | null {
+export function defaultVariant(product: Pick<Product, 'variants'>): ProductVariant | null {
   const variants = getVariants(product);
   if (variants.length === 0) return null;
   return (
@@ -59,7 +65,10 @@ export function defaultVariant(product: Product): ProductVariant | null {
   );
 }
 
-export function findVariant(product: Product, variantId?: string | null): ProductVariant | null {
+export function findVariant(
+  product: Pick<Product, 'variants'>,
+  variantId?: string | null
+): ProductVariant | null {
   if (!variantId) return null;
   return getVariants(product).find((v) => v.id === variantId) ?? null;
 }
@@ -85,7 +94,7 @@ export function discountPercent(original: number | null, current: number): numbe
  * variants, the default variant is priced — so a card never shows the base
  * price for a product that can only be bought in priced variants.
  */
-export function resolvePrice(product: Product, variantId?: string | null): ResolvedPrice {
+export function resolvePrice(product: Priceable, variantId?: string | null): ResolvedPrice {
   const variant = findVariant(product, variantId) ?? defaultVariant(product);
 
   const current = variant
@@ -109,7 +118,9 @@ export function resolvePrice(product: Product, variantId?: string | null): Resol
  * Price range across all variants, for listing cards on multi-variant products.
  * Returns null for simple products.
  */
-export function priceRange(product: Product): { min: number; max: number } | null {
+export function priceRange(
+  product: Pick<Product, 'variants'>
+): { min: number; max: number } | null {
   const variants = getVariants(product);
   if (variants.length === 0) return null;
   const prices = variants.map((v) => v.salePrice);

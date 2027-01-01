@@ -14,6 +14,12 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { VariantSelection } from './variants';
 
+/**
+ * The most of one belt a cart can hold. Checkout records no more than this, so
+ * a larger number here would ask for more money than the order accounts for.
+ */
+export const MAX_QUANTITY = 99;
+
 export interface CartItem {
   /** Stable identity: same product + same variants collapses into one line. */
   key: string;
@@ -74,7 +80,7 @@ export const useCart = create<CartState>()(
           if (existing) {
             return {
               items: state.items.map((i) =>
-                i.key === key ? { ...i, quantity: i.quantity + quantity } : i
+                i.key === key ? { ...i, quantity: Math.min(MAX_QUANTITY, i.quantity + quantity) } : i
               ),
             };
           }
@@ -89,7 +95,9 @@ export const useCart = create<CartState>()(
           items:
             quantity <= 0
               ? state.items.filter((i) => i.key !== key)
-              : state.items.map((i) => (i.key === key ? { ...i, quantity } : i)),
+              : state.items.map((i) =>
+                  i.key === key ? { ...i, quantity: Math.min(MAX_QUANTITY, quantity) } : i
+                ),
         })),
 
       setNotes: (notes) => set({ notes }),

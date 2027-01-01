@@ -121,13 +121,13 @@ export default function Composer({
                 // eslint-disable-next-line @next/next/no-img-element -- local blob: preview
                 <img src={preview} alt="" className="h-11 w-11 shrink-0 rounded-[6px] object-cover" />
               ) : (
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[6px] bg-surface text-[0.625rem] font-bold uppercase text-subtle ring-1 ring-line">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[6px] bg-surface text-2xs font-bold uppercase text-subtle ring-1 ring-line">
                   PDF
                 </span>
               )}
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm text-ink">{file?.name}</span>
-                <span className="block text-[0.6875rem] text-subtle">{file && fileSize(file.size)}</span>
+                <span className="block text-2xs text-subtle">{file && fileSize(file.size)}</span>
               </span>
               <button
                 type="button"
@@ -210,7 +210,7 @@ export default function Composer({
       </div>
 
       {text.length > SUPPORT_MAX_MESSAGE_CHARS - 200 && (
-        <p className="mt-1 text-right text-[0.6875rem] tabular-nums text-subtle">
+        <p className="mt-1 text-right text-2xs tabular-nums text-subtle">
           {SUPPORT_MAX_MESSAGE_CHARS - text.length} characters left
         </p>
       )}

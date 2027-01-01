@@ -25,7 +25,7 @@ function Badge({ children }: { children: React.ReactNode }) {
   return (
     <span
       aria-hidden="true"
-      className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 font-body text-[10px] font-bold tabular-nums leading-none text-on-primary"
+      className="absolute -right-0.5 -top-0.5 grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-primary px-1 font-body text-xs font-bold tabular-nums leading-none text-on-primary"
     >
       {children}
     </span>
@@ -106,15 +106,17 @@ export default function Header({ nav }: { nav: NavGroup[] }) {
             condensed ? 'h-14' : 'h-20'
           }`}
         >
-          <Logo compact={condensed} />
+          <Logo compact={condensed} yields />
 
           {/* Desktop nav */}
           <nav aria-label="Main" className="ml-auto hidden lg:block">
-            <div ref={navRef} className="flex items-center gap-1">
+            {/* The panels hang from this row, not from their own button: under the
+                first and last buttons they ran off the edge of a small laptop. */}
+            <div ref={navRef} className="relative flex items-center gap-1">
               {nav.map((group) => {
                 const isOpen = openGroup === group.label;
                 return (
-                  <div key={group.label} className="relative">
+                  <div key={group.label}>
                     <button
                       type="button"
                       aria-expanded={isOpen}
@@ -182,7 +184,7 @@ export default function Header({ nav }: { nav: NavGroup[] }) {
 
             <Link
               href="/build"
-              className="bg-primary plate-sheen ml-2 hidden shrink-0 rounded-[--radius-plate] px-4 py-2.5 font-display text-xs uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover xl:inline-flex"
+              className="bg-primary plate-sheen ml-2 hidden shrink-0 rounded-plate px-4 py-2.5 font-display text-xs uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover xl:inline-flex"
             >
               Build Your Belt
             </Link>

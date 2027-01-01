@@ -1,49 +1,47 @@
 'use client';
 
-interface Item<T> {
-  id: T;
-  name: string;
-  blurb?: string;
-  swatch?: string;
-}
+import type { ReactNode } from 'react';
+import type { Option } from '@/lib/builder';
 
 interface Props<T extends string | number> {
   legend: string;
+  /** One line under the legend, when the choice needs explaining. */
+  hint?: string;
   name: string;
-  items: Item<T>[];
+  items: (Option<T> & { picture?: ReactNode; note?: string })[];
   value: T;
   onChange: (id: T) => void;
-  columns?: 2 | 3;
+  /** Tailwind grid columns. Two across on a phone, which halves the scrolling. */
+  columns?: string;
 }
 
 /**
  * Radio group rendered as selectable cards.
  *
  * Real <input type="radio"> under the surface, so arrow keys move between
- * options, the group is announced with its legend, and the whole thing works
- * without JavaScript-driven focus management.
+ * options and the group is announced with its legend.
  */
 export default function OptionGrid<T extends string | number>({
   legend,
+  hint,
   name,
   items,
   value,
   onChange,
-  columns = 2,
+  columns = 'grid-cols-2 sm:grid-cols-3',
 }: Props<T>) {
   return (
-    <fieldset>
-      <legend className="mb-4 font-body text-2xs font-semibold uppercase tracking-[0.2em] text-subtle">
-        {legend}
-      </legend>
+    <fieldset className="min-w-0">
+      <legend className="text-base font-semibold text-ink">{legend}</legend>
+      {hint && <p className="mt-1 text-sm leading-relaxed text-muted">{hint}</p>}
 
-      <div className={`grid gap-3 ${columns === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+      <div className={`mt-3 grid gap-2.5 sm:gap-3 ${columns}`}>
         {items.map((item) => {
           const checked = item.id === value;
           const id = `${name}-${item.id}`;
 
           return (
-            <div key={String(item.id)}>
+            <div key={String(item.id)} className="min-w-0">
               <input
                 type="radio"
                 id={id}
@@ -54,40 +52,32 @@ export default function OptionGrid<T extends string | number>({
               />
               <label
                 htmlFor={id}
-                className={`flex h-full cursor-pointer items-start gap-3 rounded-[--radius-plate] border p-4 transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[--color-focus] ${
+                className={`flex h-full cursor-pointer flex-col rounded-plate border p-3 transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus sm:p-3.5 ${
                   checked
-                    ? 'border-primary bg-primary/5'
-                    : 'border-subtle/25 hover:border-subtle/60'
+                    ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                    : 'border-subtle/40 bg-surface hover:border-subtle'
                 }`}
               >
-                {item.swatch && (
-                  <span
-                    aria-hidden="true"
-                    className="mt-0.5 h-7 w-7 shrink-0 rounded-full border border-subtle/40"
-                    style={{
-                      backgroundColor:
-                        item.swatch === 'transparent' ? undefined : item.swatch,
-                      backgroundImage:
-                        item.swatch === 'transparent'
-                          ? 'repeating-linear-gradient(45deg, var(--color-line) 0 4px, transparent 4px 8px)'
-                          : undefined,
-                    }}
-                  />
-                )}
-                <span className="min-w-0">
-                  <span
-                    className={`block font-body text-sm font-semibold leading-tight ${
-                      checked ? 'text-link' : 'text-ink'
-                    }`}
-                  >
+                {item.picture}
+                <span className="flex items-center gap-2.5">
+                  {item.swatch && (
+                    <span
+                      aria-hidden="true"
+                      className="h-6 w-6 shrink-0 rounded-full border border-subtle/50"
+                      style={{
+                        background:
+                          item.swatch === 'transparent'
+                            ? 'repeating-linear-gradient(45deg, var(--color-line) 0 4px, transparent 4px 8px)'
+                            : item.swatch,
+                      }}
+                    />
+                  )}
+                  <span className={`text-sm font-semibold leading-tight ${checked ? 'text-link' : 'text-ink'}`}>
                     {item.name}
                   </span>
-                  {item.blurb && (
-                    <span className="mt-1 block text-2xs leading-snug text-muted">
-                      {item.blurb}
-                    </span>
-                  )}
                 </span>
+                {item.blurb && <span className="mt-1 text-xs leading-snug text-muted">{item.blurb}</span>}
+                {item.note && <span className="mt-auto pt-2 text-sm font-semibold text-ink">{item.note}</span>}
               </label>
             </div>
           );

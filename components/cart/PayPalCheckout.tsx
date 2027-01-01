@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js';
 import { useCart } from '@/lib/cart';
+import { orderLines } from '@/lib/cartHandoff';
 import { formatPrice } from '@/lib/format';
 
 interface Props {
@@ -34,7 +35,7 @@ export default function PayPalCheckout({ clientId, currency = 'USD' }: Props) {
   // this panel is what covers the moment before the redirect lands.
   if (done) {
     return (
-      <div role="status" className="rounded-[--radius-plate] border border-line p-5 text-center">
+      <div role="status" className="rounded-plate border border-line p-5 text-center">
         <p className="font-display text-2xl text-ink">Payment received</p>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           Your reference is <strong className="text-ink">{done.reference}</strong>. Taking you to
@@ -50,11 +51,7 @@ export default function PayPalCheckout({ clientId, currency = 'USD' }: Props) {
   if (!clientId) return null;
   if (items.length === 0) return null;
 
-  const lines = items.map((i) => ({
-    slug: i.slug,
-    variantId: typeof i.selection.variant === 'string' ? i.selection.variant : null,
-    quantity: i.quantity,
-  }));
+  const lines = orderLines(items);
 
   return (
     <div>

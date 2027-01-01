@@ -44,7 +44,7 @@ export default function ForgotPassword({ onBack }: { onBack: () => void }) {
 
   if (sent) {
     return (
-      <div role="status" className="max-w-md rounded-[--radius-plate] border border-line p-5">
+      <div role="status" className="max-w-md rounded-plate border border-line p-5">
         <p className="font-body text-sm font-semibold text-ink">Check your email</p>
         <p className="mt-2 text-sm leading-relaxed text-muted">{sent}</p>
         <p className="mt-3 text-2xs leading-relaxed text-muted">
@@ -85,7 +85,7 @@ export default function ForgotPassword({ onBack }: { onBack: () => void }) {
         autoComplete="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        className="w-full rounded-[--radius-plate] border border-subtle/25 bg-canvas px-4 py-2.5 font-body text-sm text-ink focus:border-primary focus:outline-none"
+        className="w-full rounded-plate border border-subtle/25 bg-canvas px-4 py-2.5 font-body text-sm text-ink focus:border-primary focus:outline-none"
       />
 
       {error && (
@@ -97,7 +97,7 @@ export default function ForgotPassword({ onBack }: { onBack: () => void }) {
       <button
         type="submit"
         disabled={busy || !email}
-        className="mt-5 w-full rounded-[--radius-plate] bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
+        className="mt-5 w-full rounded-plate bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
       >
         {busy ? 'Sending…' : 'Send reset link'}
       </button>

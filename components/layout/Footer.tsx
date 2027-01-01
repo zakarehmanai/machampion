@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import { POLICY_LINKS, type NavGroup } from '@/lib/nav';
 import { site, hasEmail, hasWhatsApp, whatsAppDisplay } from '@/lib/site';
@@ -8,18 +10,22 @@ import Logo from './Logo';
 /**
  * Footer. Contact details render only when we hold the real value — no
  * placeholder phone numbers or addresses are ever printed.
+ *
+ * A client component, like the header. As a server one its whole tree was sent
+ * twice in every page, in pieces, and under load React could start on it
+ * before the last piece arrived and redraw the page. The year is a prop so the
+ * browser never works out a different one from the page it was sent.
  */
-export default function Footer({ nav }: { nav: NavGroup[] }) {
-  const year = new Date().getFullYear();
+export default function Footer({ nav, year }: { nav: NavGroup[]; year: number }) {
   const hasAddress = Boolean(site.address.city && site.address.country);
 
   return (
     <footer className="border-t border-line bg-surface">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="grid gap-10 lg:grid-cols-[1.3fr_2fr]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)]">
           {/* Brand + contact */}
           <div>
-            <Logo />
+            <Logo id="footer" />
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted">
               {site.description}
             </p>
@@ -67,11 +73,11 @@ export default function Footer({ nav }: { nav: NavGroup[] }) {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
             {nav.map((group) => (
               <div key={group.label}>
-                <h4 className="mb-4 font-body text-2xs font-semibold uppercase tracking-[0.2em] text-subtle">
+                <h2 className="mb-4 font-body text-sm font-semibold normal-case leading-snug tracking-normal text-ink">
                   {group.label}
-                </h4>
+                </h2>
                 <ul className="flex flex-col gap-2.5">
-                  {group.links.slice(0, 6).map((link) => (
+                  {group.links.map((link) => (
                     <li key={link.href}>
                       <Link
                         href={link.href}
@@ -89,7 +95,7 @@ export default function Footer({ nav }: { nav: NavGroup[] }) {
 
         {/* Bottom bar */}
         <div className="mt-12 flex flex-col gap-5 border-t border-line pt-7 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-2xs text-muted">
+          <p className="text-xs text-muted">
             © {year} {site.legalName}. All rights reserved.
           </p>
 
@@ -98,7 +104,7 @@ export default function Footer({ nav }: { nav: NavGroup[] }) {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="text-2xs text-muted transition-colors hover:text-link"
+                  className="text-xs text-muted transition-colors hover:text-link"
                 >
                   {link.label}
                 </Link>

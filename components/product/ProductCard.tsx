@@ -1,58 +1,44 @@
+import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import type { Product } from '@/lib/types';
-import { getVariants, priceRange, resolvePrice } from '@/lib/pricing';
+import type { CardProduct } from '@/lib/card';
 import { formatPrice } from '@/lib/format';
-import StarRating from '@/components/ui/StarRating';
 import WishlistButton from './WishlistButton';
 import PriceDisplay from './PriceDisplay';
 
 interface Props {
-  product: Product;
-  /** Rails need a fixed width; grids should stretch. */
-  fixedWidth?: boolean;
+  product: CardProduct;
   /**
    * A horizontal rail on phones, a normal grid cell from `sm` up. Lets one list
    * serve both layouts, so the homepage no longer renders every card twice.
    */
   railOnMobile?: boolean;
+  /** For cards visible without scrolling: loads the photo first. */
   priority?: boolean;
+  /** Heading level that fits the page this card sits on. */
+  as?: 'h2' | 'h3';
 }
 
 /**
  * Shop product card.
  *
- * Deliberately simple: photo, name, price, and stars only when there are
- * reviews. The whole card is one link.
+ * Deliberately simple: photo, name, price and the choice of builds. The whole
+ * card is one link. Choosing leather, size and engraving happens on the
+ * product page, where a customer has to go anyway before a belt can be made.
  *
- * It used to carry build chips, a quantity stepper, "Add to cart" and "View
- * more" on every card. That made grids tall and noisy, and it duplicated the
- * product page — where a customer has to go anyway to choose leather colour,
- * strap size and engraving before a belt can be made.
- *
- * "No reviews yet" is no longer printed. Repeated on every card it read as
- * "nobody buys here"; an absent rating says nothing, which is honest.
- *
- * Rating, pricing and discount are all driven by real data, and the discount
- * badge only appears when lib/pricing.ts finds a genuine saving.
+ * The photo is the small copy made by scripts/build-thumbs.mjs. The second
+ * photo is a CSS background that only gets its address while a mouse is over
+ * the card, so phones, which cannot hover, never download it. It used to load
+ * at full size on every card on every device.
  */
 export default function ProductCard({
   product,
-  fixedWidth = false,
   railOnMobile = false,
   priority = false,
+  as: Heading = 'h3',
 }: Props) {
-  const primary = product.images[0];
-  const secondary = product.images[1];
-  const price = resolvePrice(product);
-  const builds = getVariants(product).length;
-  const range = priceRange(product);
-
-  const width = fixedWidth
-    ? 'w-[78vw] max-w-[20rem] shrink-0 sm:w-72'
-    : railOnMobile
-      ? 'w-[78vw] max-w-[20rem] shrink-0 sm:w-auto sm:max-w-none'
-      : '';
+  const { price, original, discountPercent, currency } = product;
+  const width = railOnMobile ? 'w-[72vw] max-w-[19rem] shrink-0 sm:w-auto sm:max-w-none' : '';
 
   return (
     <article className={`relative ${width}`}>
@@ -61,58 +47,53 @@ export default function ProductCard({
       <WishlistButton slug={product.slug} name={product.name} />
 
       <Link href={`/products/${product.slug}`} className="group block">
-        <div className="border-plate relative aspect-[4/3] overflow-hidden rounded-[--radius-plate] bg-surface">
-          {primary && (
+        <div className="border-plate relative aspect-[4/3] overflow-hidden rounded-plate bg-surface transition-colors duration-300 group-hover:border-gold/60">
+          {product.image && (
             <Image
-              src={primary.src}
-              alt={primary.alt}
+              src={product.image}
+              alt={product.alt}
               fill
               priority={priority}
-              placeholder={primary.blurDataURL ? 'blur' : 'empty'}
-              blurDataURL={primary.blurDataURL}
-              sizes="(max-width: 640px) 78vw, (max-width: 1024px) 33vw, 22vw"
-              className={`object-cover transition-opacity duration-500 ${
-                secondary ? 'group-hover:opacity-0' : ''
-              }`}
+              fetchPriority={priority ? 'high' : undefined}
+              placeholder={product.blur ? 'blur' : 'empty'}
+              blurDataURL={product.blur}
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 22vw"
+              className="object-cover"
             />
           )}
-          {secondary && (
-            <Image
-              src={secondary.src}
-              alt=""
+          {product.hover && (
+            <span
               aria-hidden="true"
-              fill
-              sizes="(max-width: 640px) 78vw, (max-width: 1024px) 33vw, 22vw"
-              className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+              className="card-hover-photo"
+              style={{ '--photo': `url("${product.hover}")` } as CSSProperties}
             />
           )}
 
-          {/* Only ever shown for a real saving — see lib/pricing.ts. */}
-          {price.discountPercent !== null && (
-            <span className="absolute left-3 top-3 rounded-[--radius-plate] bg-primary px-2 py-1 font-body text-2xs font-bold uppercase tracking-wider text-on-primary">
-              −{price.discountPercent}%
+          {/* Only ever shown for a real saving, see lib/pricing.ts. */}
+          {discountPercent !== null && (
+            <span className="absolute left-3 top-3 rounded-plate bg-primary px-2 py-1 font-body text-2xs font-bold uppercase tracking-wider text-on-primary">
+              −{discountPercent}%
             </span>
           )}
         </div>
 
-        <div className="pt-4">
-          <h3 className="font-body text-sm font-semibold leading-snug text-ink transition-colors group-hover:text-link-hover">
+        <div className="pt-3.5">
+          <Heading className="line-clamp-2 font-body text-sm font-semibold normal-case leading-snug tracking-normal text-ink transition-colors group-hover:text-link-hover">
             {product.name}
-          </h3>
+          </Heading>
 
-          {product.rating !== null && product.reviewCount > 0 && (
-            <div className="mt-2">
-              <StarRating rating={product.rating} count={product.reviewCount} />
-            </div>
-          )}
-
-          {/* The headline price is the build the photos show (the product's
-              default), so it matches the page the customer lands on. The line
-              under it says there are cheaper builds without changing that. */}
-          <PriceDisplay price={price} size="sm" showBadge={false} className="mt-2.5" />
-          {builds > 1 && range && (
-            <p className="mt-1 text-xs text-muted">
-              {builds} builds from {formatPrice(range.min, price.currency)}
+          {/* The headline price is the build the photos show, so it matches the
+              page the customer lands on. The line under it says there are
+              cheaper builds without changing that. */}
+          <PriceDisplay
+            price={{ current: price, original, discountPercent, currency }}
+            size="sm"
+            showBadge={false}
+            className="mt-2"
+          />
+          {product.builds > 1 && product.from !== null && product.from < price && (
+            <p className="mt-0.5 text-xs text-muted">
+              {product.builds} builds from {formatPrice(product.from, currency)}
             </p>
           )}
         </div>

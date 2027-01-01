@@ -2,18 +2,22 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getProductBySlug, getShopProducts, getRelatedProducts } from '@/lib/products';
-import { formatPrice } from '@/lib/format';
 import { getReviewsForProduct } from '@/lib/reviews';
+import { toCard } from '@/lib/card';
+import { toBuyable } from '@/lib/buyable';
+import { productDescription, productTitle, shelvesFor } from '@/lib/productSeo';
+import { pageMeta } from '@/lib/seoMeta';
+import { productJsonLd } from '@/lib/seo';
 import ProductGallery from '@/components/product/ProductGallery';
 import BuyBox from '@/components/product/BuyBox';
-import ProductTabs from '@/components/product/ProductTabs';
+import ProductDetails from '@/components/product/ProductDetails';
 import ProductCard from '@/components/product/ProductCard';
-import SectionHeading from '@/components/ui/SectionHeading';
 import WishlistButton from '@/components/product/WishlistButton';
 import RecordView from '@/components/product/RecordView';
 import RecentlyViewedRail from '@/components/product/RecentlyViewedRail';
+import Breadcrumbs from '@/components/ui/Breadcrumbs';
+import SectionHeading from '@/components/ui/SectionHeading';
 import JsonLd from '@/components/seo/JsonLd';
-import { productJsonLd, breadcrumbJsonLd } from '@/lib/seo';
 
 interface Params {
   params: Promise<{ slug: string }>;
@@ -41,18 +45,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!product) return { title: 'Belt not found' };
 
   const image = product.images[0];
-
-  return {
-    title: product.name,
-    description: product.shortDescription,
-    alternates: { canonical: `/products/${slug}` },
-    openGraph: {
-      title: product.name,
-      description: product.shortDescription,
-      type: 'website',
-      images: image ? [{ url: image.src, alt: image.alt }] : undefined,
-    },
-  };
+  return pageMeta({
+    title: productTitle(product),
+    description: productDescription(product),
+    path: `/products/${slug}`,
+    image: image ? { url: image.src, alt: image.alt } : undefined,
+  });
 }
 
 export default async function ProductPage({ params }: Params) {
@@ -60,34 +58,30 @@ export default async function ProductPage({ params }: Params) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [reviews, related, allProducts] = await Promise.all([
+  const [reviews, related, shelves] = await Promise.all([
     getReviewsForProduct(slug),
     getRelatedProducts(product),
-    getShopProducts(),
+    shelvesFor(product),
   ]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
-      <nav aria-label="Breadcrumb" className="mb-8">
-        <ol className="flex flex-wrap items-center gap-2 text-2xs uppercase tracking-[0.14em] text-subtle">
-          <li>
-            <Link href="/" className="hover:text-link">
-              Home
-            </Link>
-          </li>
-          <li aria-hidden="true">/</li>
-          <li>
-            <Link href="/collections" className="hover:text-link">
-              Collections
-            </Link>
-          </li>
-          <li aria-hidden="true">/</li>
-          <li className="text-muted">{product.name}</li>
-        </ol>
-      </nav>
+    <div className="mx-auto max-w-7xl px-4 pb-14 pt-6 sm:px-6 sm:pt-8">
+      <Breadcrumbs
+        className="mb-6"
+        crumbs={[
+          { name: 'Home', path: '/' },
+          shelves[0]!,
+          { name: product.name, path: `/products/${product.slug}` },
+        ]}
+      />
 
-      <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
-        <ProductGallery images={product.images} productName={product.name} />
+      {/* items-start keeps the gallery in view beside the longer buy column. The
+          columns are minmax(0, …) because the strip of small photos scrolls
+          sideways: with a plain column it stretches the page past a phone screen. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-14">
+        <div className="lg:sticky lg:top-20">
+          <ProductGallery images={product.images} productName={product.name} />
+        </div>
 
         <div>
           <h1 className="text-3xl text-ink sm:text-4xl">{product.name}</h1>
@@ -95,32 +89,45 @@ export default async function ProductPage({ params }: Params) {
             {product.shortDescription}
           </p>
 
-          <div className="mt-5">
+          <div className="mt-4">
             <WishlistButton slug={product.slug} name={product.name} variant="inline" />
           </div>
 
-          <div className="mt-8">
-            <BuyBox product={product} />
+          <div className="mt-7">
+            <BuyBox product={toBuyable(product)} />
           </div>
         </div>
       </div>
 
       <div className="mt-16">
-        <ProductTabs product={product} reviews={reviews} />
+        <ProductDetails product={product} reviews={reviews} />
       </div>
 
       {related.length > 0 && (
         <section aria-labelledby="related-title" className="mt-16 border-t border-line pt-14">
           <SectionHeading eyebrow="More belts" title="You might also like" titleId="related-title" />
-          <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">
             {related.map((p) => (
-              <ProductCard key={p.id} product={p} />
+              <ProductCard key={p.id} product={toCard(p)} />
             ))}
           </div>
+
+          <ul className="mt-10 flex flex-wrap gap-2.5">
+            {[...shelves, { name: 'Have a belt made to your design', path: '/custom' }].map((shelf) => (
+              <li key={shelf.path}>
+                <Link
+                  href={shelf.path}
+                  className="border-plate inline-block rounded-plate bg-surface px-4 py-2.5 text-sm text-ink transition-colors hover:border-primary hover:text-link"
+                >
+                  {shelf.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
-      <RecentlyViewedRail products={allProducts} excludeSlug={slug} />
+      <RecentlyViewedRail excludeSlug={slug} />
 
       {/* Client island: writes this slug to the recently-viewed list. */}
       <RecordView slug={slug} />
@@ -143,19 +150,9 @@ export default async function ProductPage({ params }: Params) {
                   count: reviews.length,
                 }
               : null,
+          reviews,
         })}
       />
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: 'Home', path: '/' },
-          { name: 'Collections', path: '/collections' },
-          { name: product.name, path: `/products/${product.slug}` },
-        ])}
-      />
-
-      <p className="sr-only">
-        Listed from {formatPrice(product.salePrice ?? product.price, product.currency)}
-      </p>
     </div>
   );
 }

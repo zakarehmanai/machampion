@@ -40,8 +40,8 @@ async function loadBitmap(file: File): Promise<ImageBitmap | HTMLImageElement> {
   }
 }
 
-const encode = (canvas: HTMLCanvasElement, type: string): Promise<Blob | null> =>
-  new Promise((resolve) => canvas.toBlob(resolve, type, QUALITY));
+const encode = (canvas: HTMLCanvasElement, type: string, quality: number): Promise<Blob | null> =>
+  new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 
 /**
  * JPEG has no transparency, so a transparent pixel would encode as black.
@@ -58,6 +58,24 @@ function flattenOnWhite(source: HTMLCanvasElement): HTMLCanvasElement {
   ctx.drawImage(source, 0, 0);
   return flat;
 }
+
+/**
+ * WebP where the browser can make it, otherwise JPEG.
+ *
+ * Safari before 17 cannot encode WebP. It does not fail — it quietly hands
+ * back a PNG, which for a photo or screenshot is usually LARGER than the
+ * original, so nothing got smaller on older iPhones. JPEG encodes everywhere.
+ */
+async function encodeForWeb(canvas: HTMLCanvasElement, quality: number): Promise<Blob | null> {
+  const webp = await encode(canvas, 'image/webp', quality);
+  return webp?.type === 'image/webp' ? webp : encode(flattenOnWhite(canvas), 'image/jpeg', quality);
+}
+
+/** Named and typed from what was actually produced, never assumed. */
+const asFile = (blob: Blob, originalName: string): File =>
+  new File([blob], originalName.replace(/\.[^.]+$/, '') + (blob.type === 'image/jpeg' ? '.jpg' : '.webp'), {
+    type: blob.type || 'image/webp',
+  });
 
 interface PrepareOptions {
   /**
@@ -103,27 +121,50 @@ export async function prepareImageForUpload(
 
     if ('close' in source) source.close();
 
-    let blob = await encode(canvas, 'image/webp');
-
-    /*
-     * Safari before 17 cannot encode WebP. It does not fail — it quietly hands
-     * back a PNG, which for a photo or screenshot is usually LARGER than the
-     * original, so nothing got smaller on older iPhones. JPEG encodes
-     * everywhere.
-     */
-    if (!blob || blob.type !== 'image/webp') {
-      blob = await encode(flattenOnWhite(canvas), 'image/jpeg');
-    }
+    const blob = await encodeForWeb(canvas, QUALITY);
 
     // Some encoders make small or already-compressed images larger. Keep
     // whichever is actually smaller rather than assuming we improved it.
     if (!blob || blob.size >= file.size) return file;
 
-    // Named and typed from what was actually produced, never assumed.
-    const ext = blob.type === 'image/jpeg' ? '.jpg' : '.webp';
-    const name = file.name.replace(/\.[^.]+$/, '') + ext;
-    return new File([blob], name, { type: blob.type || 'image/webp' });
+    return asFile(blob, file.name);
   } catch {
     return file;
+  }
+}
+
+/** Shape and size of the picture on a product card. Same as scripts/build-thumbs.mjs. */
+const CARD = { width: 640, height: 480, quality: 0.6 };
+
+/**
+ * The size of a photo, and a small copy of it cropped the way product cards
+ * crop it. Without the copy, every card showing the belt downloads the
+ * full-size photo. Null when this browser cannot read the picture.
+ */
+export async function makeCardCopy(
+  file: File
+): Promise<{ width: number; height: number; card: File } | null> {
+  try {
+    const source = (await loadBitmap(file)) as ImageBitmap;
+    const width = (source as unknown as HTMLImageElement).naturalWidth || source.width;
+    const height = (source as unknown as HTMLImageElement).naturalHeight || source.height;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = CARD.width;
+    canvas.height = CARD.height;
+    const ctx = canvas.getContext('2d');
+    if (!width || !height || !ctx) return null;
+
+    // Fill the card and cut off whatever sticks out, keeping the middle.
+    const scale = Math.max(CARD.width / width, CARD.height / height);
+    const w = width * scale;
+    const h = height * scale;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(source, (CARD.width - w) / 2, (CARD.height - h) / 2, w, h);
+
+    const blob = await encodeForWeb(canvas, CARD.quality);
+    return blob && { width, height, card: asFile(blob, file.name) };
+  } catch {
+    return null;
   }
 }

@@ -36,6 +36,8 @@ export interface AdminOrder {
   paymentNetwork: string | null;
   paymentProofUrl: string | null;
   paymentVerified: boolean;
+  /** Where to send it, one entry for each line of the label. */
+  addressLines: string[] | null;
   createdAt: string;
 }
 
@@ -58,7 +60,8 @@ const KIND_LABEL: Record<AdminOrder['kind'], string> = {
 
 export default function OrderRow({ order }: { order: AdminOrder }) {
   const [busy, setBusy] = useState(false);
-  const [open, setOpen] = useState(false);
+  // A custom request is nothing but its spec, so that one starts open.
+  const [open, setOpen] = useState(order.kind === 'build');
   const [carrier, setCarrier] = useState(order.trackingCarrier ?? '');
   const [tracking, setTracking] = useState(order.trackingNumber ?? '');
   const router = useRouter();
@@ -93,7 +96,7 @@ export default function OrderRow({ order }: { order: AdminOrder }) {
     : null;
 
   return (
-    <li className="rounded-[--radius-plate] border border-line p-5">
+    <li className="rounded-plate border border-line p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-display text-lg text-ink">{order.reference}</p>
@@ -111,7 +114,7 @@ export default function OrderRow({ order }: { order: AdminOrder }) {
         </div>
 
         <p className="font-display text-2xl text-plated">
-          {formatPrice(order.subtotal, order.currency)}
+          {order.kind === 'build' && order.subtotal === 0 ? 'Needs a quote' : formatPrice(order.subtotal, order.currency)}
         </p>
       </div>
 
@@ -143,6 +146,22 @@ export default function OrderRow({ order }: { order: AdminOrder }) {
         </p>
       )}
 
+      {order.addressLines ? (
+        <div className="mt-3">
+          <p className="font-body text-2xs font-semibold uppercase tracking-[0.14em] text-subtle">
+            Send it to
+          </p>
+          <address className="mt-1 whitespace-pre-line break-words font-body text-sm not-italic leading-relaxed text-ink">
+            {order.addressLines.join('\n')}
+          </address>
+        </div>
+      ) : (
+        ['crypto', 'paypal'].includes(order.paymentMethod ?? '') &&
+        !['shipped', 'completed', 'cancelled'].includes(order.status) && (
+          <p className="mt-3 text-sm text-link">No delivery address. Ask the customer for it.</p>
+        )
+      )}
+
       {/* Budget the customer named. Their ceiling, not our price. */}
       {typeof order.buildSpec?.budget === 'string' && (
         <p className="mt-2 font-body text-sm text-muted">
@@ -152,12 +171,13 @@ export default function OrderRow({ order }: { order: AdminOrder }) {
 
       {order.designUrl && (
         <a
-          href={order.designUrl}
+          // An SVG can carry code, so it is downloaded and never opened in the browser.
+          href={order.designUrl.endsWith('.svg') ? `${order.designUrl}?download=1` : order.designUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 inline-block rounded-[--radius-plate] border border-subtle/40 px-4 py-2 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-ink hover:border-primary hover:text-link"
+          className="mt-3 inline-block rounded-plate border border-subtle/40 px-4 py-2 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-ink hover:border-primary hover:text-link"
         >
-          View their design →
+          {order.designUrl.endsWith('.svg') ? 'Download their design' : 'View their design'} →
         </a>
       )}
 
@@ -206,7 +226,7 @@ export default function OrderRow({ order }: { order: AdminOrder }) {
       )}
 
       {order.customerNote && (
-        <p className="mt-3 whitespace-pre-wrap rounded-[--radius-plate] border border-line px-4 py-3 text-sm leading-relaxed text-muted">
+        <p className="mt-3 whitespace-pre-wrap rounded-plate border border-line px-4 py-3 text-sm leading-relaxed text-muted">
           {order.customerNote}
         </p>
       )}
@@ -214,7 +234,7 @@ export default function OrderRow({ order }: { order: AdminOrder }) {
       {/* Manual payment claim — unverified until a human checks the account. */}
       {(order.paymentMethod === 'crypto' || order.paymentMethod === 'paypal') && (
         <div
-          className={`mt-4 rounded-[--radius-plate] border p-4 ${
+          className={`mt-4 rounded-plate border p-4 ${
             order.paymentVerified ? 'border-line' : 'border-primary/50'
           }`}
         >
@@ -244,7 +264,7 @@ export default function OrderRow({ order }: { order: AdminOrder }) {
                 type="button"
                 disabled={busy}
                 onClick={() => setStatus('paid', true)}
-                className="rounded-[--radius-plate] bg-primary px-4 py-2 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-on-primary disabled:opacity-40"
+                className="rounded-plate bg-primary px-4 py-2 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-on-primary disabled:opacity-40"
               >
                 Confirm payment received
               </button>
@@ -275,7 +295,7 @@ export default function OrderRow({ order }: { order: AdminOrder }) {
             value={carrier}
             onChange={(e) => setCarrier(e.target.value)}
             placeholder="DHL"
-            className="w-full rounded-[--radius-plate] border border-subtle/25 bg-canvas px-3 py-2 font-body text-sm text-ink placeholder:text-subtle/60 focus:border-primary focus:outline-none"
+            className="w-full rounded-plate border border-subtle/25 bg-canvas px-3 py-2 font-body text-sm text-ink placeholder:text-subtle/60 focus:border-primary focus:outline-none"
           />
         </div>
         <div className="min-w-0 flex-[2]">
@@ -290,14 +310,14 @@ export default function OrderRow({ order }: { order: AdminOrder }) {
             value={tracking}
             onChange={(e) => setTracking(e.target.value)}
             placeholder="Visible to the customer on /track-order"
-            className="w-full rounded-[--radius-plate] border border-subtle/25 bg-canvas px-3 py-2 font-body text-sm text-ink placeholder:text-subtle/60 focus:border-primary focus:outline-none"
+            className="w-full rounded-plate border border-subtle/25 bg-canvas px-3 py-2 font-body text-sm text-ink placeholder:text-subtle/60 focus:border-primary focus:outline-none"
           />
         </div>
         <button
           type="button"
           disabled={busy || !dirty}
           onClick={() => setStatus(order.status)}
-          className="shrink-0 rounded-[--radius-plate] border border-subtle/40 px-4 py-2 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:border-primary hover:text-link disabled:opacity-30"
+          className="shrink-0 rounded-plate border border-subtle/40 px-4 py-2 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:border-primary hover:text-link disabled:opacity-30"
         >
           {busy ? 'Saving…' : 'Save tracking'}
         </button>
@@ -311,7 +331,7 @@ export default function OrderRow({ order }: { order: AdminOrder }) {
             type="button"
             disabled={busy || s === order.status}
             onClick={() => setStatus(s)}
-            className={`rounded-[--radius-plate] border px-3 py-1.5 font-body text-2xs font-semibold uppercase tracking-[0.14em] transition-colors disabled:cursor-default ${
+            className={`rounded-plate border px-3 py-1.5 font-body text-2xs font-semibold uppercase tracking-[0.14em] transition-colors disabled:cursor-default ${
               s === order.status
                 ? 'border-primary bg-primary text-on-primary'
                 : 'border-subtle/30 text-muted hover:border-primary hover:text-link disabled:opacity-40'

@@ -32,7 +32,7 @@ export default function DeleteProductButton({ slug, name }: { slug: string; name
         type="button"
         onClick={() => setArmed(true)}
         aria-label={`Delete ${name}`}
-        className="rounded-[--radius-plate] border border-subtle/30 px-4 py-2 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-subtle transition-colors hover:border-primary hover:text-link"
+        className="rounded-plate border border-subtle/30 px-4 py-2 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-subtle transition-colors hover:border-primary hover:text-link"
       >
         Delete
       </button>
@@ -45,7 +45,7 @@ export default function DeleteProductButton({ slug, name }: { slug: string; name
         type="button"
         onClick={remove}
         disabled={busy}
-        className="rounded-[--radius-plate] bg-primary px-4 py-2 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-on-primary disabled:opacity-40"
+        className="rounded-plate bg-primary px-4 py-2 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-on-primary disabled:opacity-40"
       >
         {busy ? 'Deleting…' : 'Confirm'}
       </button>

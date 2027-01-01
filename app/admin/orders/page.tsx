@@ -3,6 +3,7 @@ import AdminShell from '@/components/admin/AdminShell';
 import OrderRow, { type AdminOrder } from '@/components/admin/OrderRow';
 import { isAdmin } from '@/lib/adminAuth';
 import { db } from '@/lib/db';
+import { addressLines, readAddress } from '@/lib/deliveryAddress';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
@@ -32,8 +33,14 @@ interface Row {
   payment_network: string | null;
   payment_proof_url: string | null;
   payment_verified: boolean;
+  shipping_address: unknown;
   created_at: string;
 }
+
+const parcelLines = (stored: unknown): string[] | null => {
+  const address = readAddress(stored);
+  return address && addressLines(address);
+};
 
 async function loadOrders(): Promise<AdminOrder[] | null> {
   const sql = db();
@@ -46,7 +53,8 @@ async function loadOrders(): Promise<AdminOrder[] | null> {
              items, build_spec, subtotal, currency, design_url,
              tracking_carrier, tracking_number,
              payment_method, payment_reference, payment_network,
-             payment_proof_url, payment_verified, created_at
+             payment_proof_url, payment_verified, created_at,
+             to_jsonb(orders) -> 'shipping_address' AS shipping_address
       FROM orders
       -- Open work first, then newest. This page exists to clear a queue.
       ORDER BY (status IN ('completed','cancelled')) ASC, created_at DESC
@@ -75,6 +83,7 @@ async function loadOrders(): Promise<AdminOrder[] | null> {
       paymentNetwork: r.payment_network,
       paymentProofUrl: r.payment_proof_url,
       paymentVerified: Boolean(r.payment_verified),
+      addressLines: parcelLines(r.shipping_address),
       createdAt: new Date(r.created_at).toISOString(),
     }));
   } catch {
@@ -102,20 +111,21 @@ export default async function AdminOrdersPage() {
       intro={
         open.length > 0
           ? `${open.length} order${open.length === 1 ? '' : 's'} needing attention.`
-          : 'Nothing open. Every order that reaches WhatsApp is recorded here.'
+          : 'Nothing open. Every order and custom belt request is recorded here.'
       }
     >
-      <p className="mb-6 rounded-[--radius-plate] border border-line px-5 py-4 text-2xs leading-relaxed text-muted">
-        These are order <strong className="text-ink">intents</strong>, captured when a customer
-        taps through to WhatsApp. We cannot read your WhatsApp conversations, so an entry here
-        means someone configured a belt and reached the handoff — not that they paid. Match each
-        one to the chat that arrives and move it along the statuses.
+      <p className="mb-6 rounded-plate border border-line px-5 py-4 text-2xs leading-relaxed text-muted">
+        <strong className="text-ink">whatsapp</strong> and <strong className="text-ink">email</strong>{' '}
+        entries are saved when a customer taps through to send the message. We cannot see whether they
+        sent it or paid, so match each one to the chat that arrives.{' '}
+        <strong className="text-ink">form</strong> entries are custom belt requests sent from the
+        website: nobody else tells you about these, so reply with a price.
       </p>
 
       {orders.length === 0 ? (
         <p className="text-sm leading-relaxed text-muted">
-          No orders yet. They appear here the moment a customer taps Checkout on WhatsApp, sends
-          a Belt Builder spec, or uses Buy on WhatsApp from a product page.
+          No orders yet. They appear here when a customer pays, taps Checkout on WhatsApp, or sends
+          a custom belt request.
         </p>
       ) : (
         <ul className="flex flex-col gap-4">

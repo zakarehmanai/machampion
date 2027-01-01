@@ -111,4 +111,109 @@ console.log('\n=== order access tokens ===');
   });
 }
 
-console.log(`\nALL ${passed} ORDER ACCESS TESTS PASSED\n`);
+console.log('\n=== what the customer chose ===');
+
+{
+  const { chosenOptions } = await import('../lib/orderOptions.ts');
+  const lines = ['Build: 6mm CNC', 'Strap size: Kids', 'Leather colour: Oxblood', 'Engraving: "Champion 2027"'];
+
+  test('size, leather and engraving are kept with the order', () =>
+    assert.deepEqual(chosenOptions(lines, 'Build'), lines.slice(1)));
+
+  test('the page cannot name a different build from the one paid for', () =>
+    assert.deepEqual(chosenOptions(['build: 6mm CNC', 'Plate: 6mm CNC', 'Strap size: Adult'], 'Plate'), ['Strap size: Adult']));
+
+  test('an unmatched build is kept, so the owner can still see it', () =>
+    assert.deepEqual(chosenOptions(lines, null), lines));
+
+  test('an engraving that mentions a build is kept', () =>
+    assert.deepEqual(chosenOptions(['Engraving: "Build: me up"'], 'Build'), ['Engraving: "Build: me up"']));
+
+  test('anything that is not a list of text is dropped', () => {
+    assert.deepEqual(chosenOptions('Strap size: Kids', 'Build'), []);
+    assert.deepEqual(chosenOptions(undefined, 'Build'), []);
+    assert.deepEqual(chosenOptions([null, 7, { a: 1 }, '   ', 'Strap size: Mini'], 'Build'), ['Strap size: Mini']);
+  });
+
+  test('line breaks, long text and long lists are cut down', () => {
+    assert.deepEqual(chosenOptions(['Strap size:\n\nKids'], 'Build'), ['Strap size: Kids']);
+    assert.equal(chosenOptions(['x'.repeat(5000)], 'Build')[0]!.length, 160);
+    assert.equal(chosenOptions(Array.from({ length: 500 }, (_, i) => `Line ${i}`), 'Build').length, 12);
+  });
+}
+
+console.log('\n=== where the belt goes ===');
+
+{
+  const { addressHint, addressLines, missingInAddress, readAddress, EMPTY_ADDRESS } = await import('../lib/deliveryAddress.ts');
+  const home = { name: 'Sam Lee', street: '12 High Street\nFlat 3', city: 'Leeds', region: '', postcode: 'LS1 4AB', country: 'UK' };
+
+  test('a complete address is accepted', () => assert.equal(missingInAddress(home), null));
+
+  test('the form asks for one missing thing at a time, top to bottom', () => {
+    const order = (['name', 'country', 'street', 'city', 'postcode'] as const).map((_, i, all) =>
+      missingInAddress({ ...EMPTY_ADDRESS, ...Object.fromEntries(all.slice(0, i).map((f) => [f, home[f]])) })?.field);
+    assert.deepEqual(order, ['name', 'country', 'street', 'city', 'postcode']);
+  });
+
+  test('a country without postcodes is not asked for one', () =>
+    assert.equal(missingInAddress({ ...home, country: 'United Arab Emirates', postcode: '' }), null));
+
+  test('the address is written like a label', () =>
+    assert.deepEqual(addressLines(home), ['Sam Lee', '12 High Street', 'Flat 3', 'Leeds, LS1 4AB', 'UK']));
+
+  test('the customer page gets the town and country only', () => assert.equal(addressHint(home), 'Leeds, UK'));
+
+  test('spaces, long text and odd values are cleaned, unknown fields are dropped', () => {
+    const read = readAddress({ ...home, street: '  12   High Street \r\n\r\n  Flat 3 ', city: 'x'.repeat(900), region: 7, admin: true })!;
+    assert.equal(read.street, '12 High Street\nFlat 3');
+    assert.equal(read.city.length, 120);
+    assert.equal(read.region, '');
+    assert.equal('admin' in read, false);
+  });
+
+  test('no address at all is null, not an empty one', () => {
+    for (const raw of [null, undefined, 'x', 3, [], {}, { name: 'Sam', country: 'UK' }]) assert.equal(readAddress(raw), null);
+  });
+}
+
+console.log('\n=== what an order page shows ===');
+
+{
+  const { summaryView, detailView } = await import('../lib/orderView.ts');
+  const row = {
+    reference: 'MA-7QK2F', status: 'new', kind: 'cart', channel: 'paypal',
+    items: [{ name: 'Test belt', quantity: 1, variantName: '6mm CNC', unitPrice: 470, total: 470, specLines: ['Strap size: Kids', 'Engraving: "Sam"'] }],
+    subtotal: '470', currency: 'USD', customer_name: 'Sam', customer_email: 'sam@example.com', customer_phone: null,
+    customer_note: 'For a birthday', tracking_carrier: null, tracking_number: null, payment_method: 'paypal',
+    payment_verified: false, created_at: new Date(), updated_at: new Date(),
+    shipping_address: { name: 'Sam Lee', street: '12 High Street', city: 'Leeds', region: '', postcode: 'LS1 4AB', country: 'UK' },
+  };
+
+  test('the customer sees their choices once the order is proved theirs', () =>
+    assert.deepEqual(detailView(row).items[0]!.options, ['Strap size: Kids', 'Engraving: "Sam"']));
+
+  test('a stranger with only the order number never sees the engraving', () => {
+    const open = JSON.stringify(summaryView(row));
+    for (const secret of ['Sam', 'Kids', '470', 'birthday', 'example.com', 'Leeds', 'High Street']) assert.equal(open.includes(secret), false, secret);
+  });
+
+  test('even the customer sees only the town and country of the address', () => {
+    const view = detailView(row);
+    assert.equal(view.deliverTo, 'Leeds, UK');
+    assert.equal(/High Street|LS1/.test(JSON.stringify(view)), false);
+  });
+
+  test('a paid order without an address says so until it is shipped', () => {
+    const bare = { ...row, shipping_address: null };
+    assert.equal(detailView(bare).addressMissing, true);
+    assert.equal(detailView({ ...bare, status: 'shipped' }).addressMissing, false);
+    assert.equal(detailView({ ...bare, payment_method: null, channel: 'whatsapp' }).addressMissing, false);
+    assert.equal(detailView(row).addressMissing, false);
+  });
+
+  test('an old order without choices still opens', () =>
+    assert.deepEqual(detailView({ ...row, items: [{ name: 'Old belt', quantity: 2 }] }).items[0]!.options, []));
+}
+
+console.log(`\nALL ${passed} ORDER TESTS PASSED\n`);

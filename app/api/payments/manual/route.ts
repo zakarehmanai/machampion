@@ -5,6 +5,8 @@ import { db } from '@/lib/db';
 import { ensureOrdersTable } from '@/lib/db-schema';
 import { getAllProducts } from '@/lib/products';
 import { authoritativeLineTotal } from '@/lib/pricing';
+import { chosenOptions } from '@/lib/orderOptions';
+import { addressLines, readAddress, type DeliveryAddress } from '@/lib/deliveryAddress';
 import { getSessionUser } from '@/lib/session';
 import { createOrderAccessToken } from '@/lib/orderAccess';
 import { site, whatsAppHref } from '@/lib/site';
@@ -49,6 +51,15 @@ function methodEnabled(method: Method): boolean {
     : Boolean(site.paypalManual.email);
 }
 
+/** The address as the form sent it. A broken one is dropped, never a reason to refuse a payment. */
+function parseAddress(raw: FormDataEntryValue | null): DeliveryAddress | null {
+  try {
+    return readAddress(JSON.parse(String(raw ?? 'null')));
+  } catch {
+    return null;
+  }
+}
+
 interface PricedLine {
   slug: string;
   name: string;
@@ -88,7 +99,9 @@ function priceCart(items: Record<string, unknown>[], products: Product[]) {
       quantity,
       unitPrice: priced.unitPrice,
       total: priced.total,
-      specLines: [],
+      // Strap size, leather and engraving. These were dropped here until
+      // January 2027, so a paid order reached us without them.
+      specLines: chosenOptions(line.specLines, priced.variant ? product.variantLabel ?? 'Build' : null),
     });
   }
 
@@ -111,6 +124,7 @@ function handoffMessage(input: {
   email: string;
   phone: string;
   note: string;
+  address: DeliveryAddress | null;
   lines: PricedLine[];
   subtotal: number;
   currency: string;
@@ -126,11 +140,13 @@ function handoffMessage(input: {
     out.push(``, `Order:`);
     for (const l of input.lines) {
       out.push(`- ${l.quantity} x ${l.name}${l.variantName ? ` (${l.variantName})` : ''}`);
+      for (const option of l.specLines) out.push(`  ${option}`);
     }
     out.push(`Total: ${input.subtotal} ${input.currency}`);
   }
   out.push(``, `Name: ${input.name || '-'}`, `Email: ${input.email}`);
   if (input.phone) out.push(`Phone: ${input.phone}`);
+  if (input.address) out.push(`Send it to: ${addressLines(input.address).join(', ')}`);
   if (input.note) out.push(`Note: ${input.note.slice(0, 300)}`);
   if (input.proofUrl) out.push(`Screenshot: ${input.proofUrl}`);
   else out.push(``, `I will attach my payment screenshot here.`);
@@ -175,6 +191,7 @@ export async function POST(request: Request) {
   const phone = String(form.get('phone') ?? '').trim().slice(0, 60);
   const email = String(form.get('email') ?? '').trim();
   const note = String(form.get('note') ?? '').trim();
+  const address = parseAddress(form.get('address'));
 
   if (reference.length < 6) {
     return NextResponse.json(
@@ -291,7 +308,8 @@ export async function POST(request: Request) {
         reference, kind, channel, status,
         customer_name, customer_email, customer_phone, customer_note,
         items, subtotal, currency, submitter_key,
-        payment_method, payment_reference, payment_network, payment_proof_url, payment_verified
+        payment_method, payment_reference, payment_network, payment_proof_url, payment_verified,
+        shipping_address
       ) VALUES (
         ${orderRef}, 'cart', ${method}, 'new',
         ${name || user?.name || null},
@@ -306,7 +324,8 @@ export async function POST(request: Request) {
         ${reference.slice(0, 200)},
         ${method === 'paypal' ? 'PayPal' : network.slice(0, 60) || null},
         ${proofUrl},
-        FALSE
+        FALSE,
+        ${address ? JSON.stringify(address) : null}
       )
     `;
 
@@ -345,7 +364,7 @@ export async function POST(request: Request) {
 
     const message = 'Your payment details have NOT been saved — our order system is temporarily unavailable. Please send them to us on WhatsApp so nothing is lost. The message is already written for you.';
     const whatsapp = whatsAppHref(
-      handoffMessage({ method, reference, network, name, email, phone, note, proofUrl, ...priced })
+      handoffMessage({ method, reference, network, name, email, phone, note, address, proofUrl, ...priced })
     );
 
     const status = /quota|\b402\b|connect|fetch failed|ECONN|timed? ?out/i.test(String(error))

@@ -24,6 +24,7 @@
       "required": true,
       "confirmed": false,
       "options": [
+        { "id": "as-pictured", "label": "As pictured", "priceModifier": 0 },
         { "id": "black", "label": "Black", "swatch": "#141210", "priceModifier": 0 },
         { "id": "oxblood", "label": "Oxblood", "swatch": "#5e141c", "priceModifier": 0 },
         { "id": "brown", "label": "Brown", "swatch": "#5a3921", "priceModifier": 0 },
@@ -36,7 +37,7 @@
   "engraving": {
     "label": "Nameplate engraving",
     "maxLength": 24,
-    "hint": "Engraved on the side plates. Leave blank for none.",
+    "hint": "A name, title or date. Leave blank for none.",
     "priceModifier": 0,
     "confirmed": false
   }

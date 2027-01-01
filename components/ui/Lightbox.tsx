@@ -1,9 +1,20 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { CloseIcon } from '@/components/ui/Icons';
+import { useDialog } from '@/lib/useDialog';
+import { useSwipe } from '@/lib/useSwipe';
+
+export interface LightboxPhoto {
+  src: string;
+  alt: string;
+  /** A small copy for the strip underneath. Falls back to the photo itself. */
+  tiny?: string;
+}
 
 interface Props {
-  photos: string[];
+  photos: LightboxPhoto[];
   index: number;
   onClose: () => void;
   onNavigate: (index: number) => void;
@@ -11,139 +22,123 @@ interface Props {
   label: string;
 }
 
+const ARROW =
+  'absolute top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full border border-white/30 bg-black/60 text-2xl leading-none text-white transition-colors hover:bg-black/85';
+
 /**
- * Full-screen photo viewer.
+ * The full-screen photo viewer, for belt photos and for customers' own.
  *
- * Built as a real dialog rather than a styled div: it takes focus on open,
- * returns it to whatever opened it on close, and traps Tab inside itself.
- * Without that, a keyboard user tabs straight out of the overlay into the page
- * behind it and cannot get back — the picture is on screen but they are not
- * in it.
+ * Always white on black, in both themes: a dark surround is how you judge
+ * plating and engraving. The belt viewer used to take its colours from the
+ * theme, so its buttons were black on black for anyone using the light one.
+ *
+ * It is drawn straight into <body>. The belt gallery sticks while you scroll,
+ * and a sticky box keeps everything inside it below the site header.
  */
 export default function Lightbox({ photos, index, onClose, onNavigate, label }: Props) {
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const returnFocusTo = useRef<Element | null>(null);
-
   const count = photos.length;
-  const go = useCallback(
-    (delta: number) => onNavigate((index + delta + count) % count),
-    [index, count, onNavigate]
-  );
+  const many = count > 1;
+  const go = (step: number) => onNavigate((index + step + count) % count);
 
+  const panel = useDialog(true, onClose);
+  const { handlers } = useSwipe(go, many);
+
+  // Keeps the chosen photo in view in the strip underneath.
+  const strip = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    returnFocusTo.current = document.activeElement;
-    closeRef.current?.focus();
+    strip.current?.children[index]?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [index]);
 
-    // The page behind must not scroll under the overlay.
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
+  const step = useRef(go);
+  step.current = go;
+  useEffect(() => {
+    if (!many) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      else if (e.key === 'ArrowRight' && count > 1) go(1);
-      else if (e.key === 'ArrowLeft' && count > 1) go(-1);
-      else if (e.key === 'Tab') {
-        const focusable = dialogRef.current?.querySelectorAll<HTMLElement>('button');
-        if (!focusable || focusable.length === 0) return;
-        const first = focusable[0]!;
-        const last = focusable[focusable.length - 1]!;
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
+      if (e.key === 'ArrowRight') step.current(1);
+      if (e.key === 'ArrowLeft') step.current(-1);
     };
-
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = previousOverflow;
-      (returnFocusTo.current as HTMLElement | null)?.focus?.();
-    };
-  }, [onClose, go, count]);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [many]);
 
   const current = photos[index];
   if (!current) return null;
 
-  const arrow =
-    'grid h-11 w-11 place-items-center rounded-full border border-white/25 bg-black/40 text-white transition-colors hover:bg-black/70';
-
-  return (
+  return createPortal(
     <div
-      ref={dialogRef}
+      ref={panel}
       role="dialog"
       aria-modal="true"
       aria-label={label}
-      className="fixed inset-0 z-[100] flex flex-col bg-black/90 p-4 backdrop-blur-sm"
-      onClick={(e) => {
-        // Only the backdrop closes — clicks on the photo itself must not.
-        if (e.target === e.currentTarget) onClose();
-      }}
+      className="fixed inset-0 z-[100] flex flex-col bg-black/95"
     >
-      <div className="flex shrink-0 items-center justify-between gap-4">
-        <span className="font-body text-2xs uppercase tracking-[0.16em] text-white/70">
-          {count > 1 ? `${index + 1} of ${count}` : label}
-        </span>
+      <div className="flex h-14 shrink-0 items-center justify-between gap-4 pl-4 pr-2">
+        <p aria-live="polite" className="font-body text-sm tabular-nums text-white">
+          {many ? `${index + 1} of ${count}` : label}
+        </p>
         <button
-          ref={closeRef}
           type="button"
           onClick={onClose}
-          className="rounded-[--radius-plate] border border-white/25 px-4 py-2 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-white/10"
+          aria-label="Close photos"
+          className="grid h-11 w-11 place-items-center text-white hover:text-white/70"
         >
-          Close
+          <CloseIcon className="h-6 w-6" />
         </button>
       </div>
 
-      <div className="flex min-h-0 flex-1 items-center justify-center gap-3 py-4">
-        {count > 1 && (
-          <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className={arrow}>
-            ‹
-          </button>
-        )}
-
+      <div
+        {...handlers}
+        // A click beside the photo closes the viewer. One on the photo does not.
+        onClick={(e) => e.target === e.currentTarget && onClose()}
+        className="relative min-h-0 flex-1"
+      >
         {/*
           A plain img, not next/image: optimisation is off site-wide (see
-          next.config.ts) and this overlay is user-triggered, so lazy loading
-          and layout reservation buy nothing. object-contain keeps the photo's
-          real aspect ratio, which is the whole point of opening it full size.
+          next.config.ts), and this only loads when somebody asks for it. The
+          file is the full-size one, which is the whole point of opening it.
         */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={current}
-          alt={`${label} — ${index + 1} of ${count}`}
-          className="max-h-full max-w-full rounded-[--radius-plate] object-contain"
+          key={current.src}
+          src={current.src}
+          alt={current.alt}
+          className="absolute inset-0 m-auto max-h-full max-w-full object-contain"
         />
 
-        {count > 1 && (
-          <button type="button" onClick={() => go(1)} aria-label="Next photo" className={arrow}>
-            ›
-          </button>
+        {many && (
+          <>
+            <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className={`${ARROW} left-2 sm:left-4`}>
+              ‹
+            </button>
+            <button type="button" onClick={() => go(1)} aria-label="Next photo" className={`${ARROW} right-2 sm:right-4`}>
+              ›
+            </button>
+          </>
         )}
       </div>
 
-      {count > 1 && (
-        <div className="flex shrink-0 justify-center gap-2 overflow-x-auto py-1">
-          {photos.map((photo, i) => (
-            <button
-              key={photo}
-              type="button"
-              onClick={() => onNavigate(i)}
-              aria-label={`Show photo ${i + 1}`}
-              aria-current={i === index}
-              className={`h-14 w-14 shrink-0 overflow-hidden rounded-[--radius-plate] border-2 transition-colors ${
-                i === index ? 'border-white' : 'border-transparent opacity-60 hover:opacity-100'
-              }`}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo} alt="" className="h-full w-full object-cover" />
-            </button>
-          ))}
+      {many && (
+        <div className="shrink-0 overflow-x-auto p-3 [scrollbar-width:none]">
+          <div ref={strip} className="mx-auto flex w-max gap-2">
+            {photos.map((photo, i) => (
+              <button
+                key={photo.src}
+                type="button"
+                onClick={() => onNavigate(i)}
+                aria-label={`Show photo ${i + 1}`}
+                aria-current={i === index}
+                className={`h-14 w-14 shrink-0 overflow-hidden rounded-plate border-2 transition-opacity ${
+                  i === index ? 'border-white' : 'border-transparent opacity-60 hover:opacity-100'
+                }`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={photo.tiny ?? photo.src} alt="" className="h-full w-full object-cover" />
+              </button>
+            ))}
+          </div>
         </div>
       )}
-    </div>
+    </div>,
+    document.body
   );
 }

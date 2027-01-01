@@ -34,7 +34,7 @@ export default function ReviewPhotos({ photos, authorName, size = 'sm' }: Props)
               type="button"
               onClick={() => setOpen(i)}
               aria-label={`Open photo ${i + 1} of ${photos.length} from ${authorName}'s review`}
-              className={`${box} block overflow-hidden rounded-[--radius-plate] border border-line transition-opacity hover:opacity-85 focus:outline-none focus:ring-2 focus:ring-[--color-primary]`}
+              className={`${box} block overflow-hidden rounded-plate border border-line transition-opacity hover:opacity-85 focus:outline-none focus:ring-2 focus:ring-primary`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- see Lightbox */}
               <img
@@ -50,7 +50,7 @@ export default function ReviewPhotos({ photos, authorName, size = 'sm' }: Props)
 
       {open !== null && (
         <Lightbox
-          photos={photos}
+          photos={photos.map((src, i) => ({ src, alt: `Customer photo ${i + 1} from ${authorName}'s review` }))}
           index={open}
           onClose={() => setOpen(null)}
           onNavigate={setOpen}

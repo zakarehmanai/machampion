@@ -57,10 +57,10 @@ export default function ReviewRow({ review }: { review: AdminReview }) {
   };
 
   const btn =
-    'rounded-[--radius-plate] px-4 py-2 font-body text-2xs font-semibold uppercase tracking-[0.14em] transition-colors disabled:opacity-40';
+    'rounded-plate px-4 py-2 font-body text-2xs font-semibold uppercase tracking-[0.14em] transition-colors disabled:opacity-40';
 
   return (
-    <li className="rounded-[--radius-plate] border border-line p-5">
+    <li className="rounded-plate border border-line p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <StarRating rating={review.rating} size="md" />
@@ -69,7 +69,7 @@ export default function ReviewRow({ review }: { review: AdminReview }) {
           )}
         </div>
         <span
-          className={`shrink-0 rounded-[--radius-plate] border px-2.5 py-1 font-body text-2xs font-semibold uppercase tracking-[0.14em] ${STATUS_STYLES[review.status]}`}
+          className={`shrink-0 rounded-plate border px-2.5 py-1 font-body text-2xs font-semibold uppercase tracking-[0.14em] ${STATUS_STYLES[review.status]}`}
         >
           {review.status}
           {review.verified && ' · verified'}
@@ -92,7 +92,7 @@ export default function ReviewRow({ review }: { review: AdminReview }) {
                   <img
                     src={photo}
                     alt="Customer review photo"
-                    className="h-24 w-24 rounded-[--radius-plate] border border-line object-cover"
+                    className="h-24 w-24 rounded-plate border border-line object-cover"
                   />
                 </a>
                 <button

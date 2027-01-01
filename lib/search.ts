@@ -1,75 +1,125 @@
 /**
- * Fuzzy product search.
+ * Product search.
  *
- * Pure functions over an array — no index, no dependency. At catalogue sizes
- * up to a few thousand this runs in well under a frame, and it keeps search
- * working offline and without a service.
+ * Runs in the browser over the whole catalogue, so results appear as you type
+ * and need no search service.
  *
- * Matching is deliberately more forgiving than `includes()`: "wingd eagl"
- * and "24k" should both find the right belt, because people mistype and
- * abbreviate when searching for belts.
+ * Every word of the query has to be found somewhere on the belt. The earlier
+ * version accepted the query's letters in order anywhere in the text, which in
+ * a 200-letter description is almost always true: "spinner" returned 69 of 81
+ * belts, while "Boxing belt" returned none because the phrase never appeared
+ * whole.
+ *
+ * Small typing mistakes are still forgiven, one letter in a short word and two
+ * in a long one.
  */
 
+import { toCard, type CardProduct } from './card';
 import type { Product } from './types';
 
+export interface SearchProduct extends CardProduct {
+  /** Lower-priority words: summary, builds, finish, colours, collection names. */
+  text: string;
+}
+
+/** Only the card and the searchable words, because the list ships with the page. */
+export function toSearchable(p: Product): SearchProduct {
+  const card = toCard(p);
+  delete card.blur;
+  return {
+    ...card,
+    text: [
+      p.category,
+      p.collections.join(' '),
+      p.materialTier,
+      p.shortDescription,
+      (p.variants ?? []).map((v) => v.name).join(' '),
+      p.specs.plating,
+      p.specs.stones,
+      p.specs.leatherColour,
+    ]
+      .filter((t) => t && !t.startsWith('TODO'))
+      .join(' '),
+  };
+}
+
 export interface SearchHit {
-  product: Product;
+  product: SearchProduct;
   score: number;
 }
 
-const normalise = (s: string) => s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
-
 /**
- * Subsequence match: every character of `query` appears in `text` in order.
- * Returns a score, higher is better, or 0 for no match. Consecutive runs and
- * matches at word starts score higher, so "big gold" beats a scattered match.
+ * Words that describe everything we sell. They are ignored next to a more
+ * telling word, and on their own they return the whole shop.
  */
-function fuzzyScore(text: string, query: string): number {
-  if (!query) return 0;
-  if (text.includes(query)) {
-    // Exact substring is always the strongest signal.
-    return 1000 - text.indexOf(query);
+const GENERIC = new Set([
+  'belt', 'championship', 'champion', 'title', 'replica', 'the', 'for', 'and', 'with', 'buy',
+  'sale', 'best',
+]);
+
+const words = (s: string): string[] =>
+  s
+    .toLowerCase()
+    .replace(/(\d)\s+(mm|k)\b/g, '$1$2')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .split(' ')
+    .filter(Boolean)
+    // "belts" and "belt" are the same search.
+    .map((w) => (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w));
+
+/** Edit distance, stopping as soon as it passes `max`. */
+function within(a: string, b: string, max: number): boolean {
+  if (Math.abs(a.length - b.length) > max) return false;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      row[j] = Math.min(prev[j]! + 1, row[j - 1]! + 1, prev[j - 1]! + cost);
+      best = Math.min(best, row[j]!);
+    }
+    if (best > max) return false;
+    prev = row;
   }
-
-  let ti = 0;
-  let score = 0;
-  let run = 0;
-
-  for (const char of query) {
-    if (char === ' ') continue;
-
-    const found = text.indexOf(char, ti);
-    if (found === -1) return 0;
-
-    // Word-start matches are worth more than mid-word ones.
-    const atWordStart = found === 0 || text[found - 1] === ' ';
-    run = found === ti ? run + 1 : 0;
-    score += 1 + run * 2 + (atWordStart ? 3 : 0);
-    ti = found + 1;
-  }
-
-  return score;
+  return prev[b.length]! <= max;
 }
 
-/** Fields are weighted: a name match matters far more than a tier match. */
-const FIELDS: { get: (p: Product) => string; weight: number }[] = [
-  { get: (p) => p.name, weight: 6 },
-  { get: (p) => p.category, weight: 2 },
-  { get: (p) => p.collections.join(' '), weight: 2 },
-  { get: (p) => p.materialTier, weight: 2 },
-  { get: (p) => p.shortDescription, weight: 1 },
-];
+/** How well one query word matches one word of the text, from 0 to 1. */
+function wordScore(query: string, candidate: string): number {
+  if (candidate === query) return 1;
+  if (query.length >= 2 && candidate.startsWith(query)) return 0.8;
+  if (query.length >= 4 && candidate.includes(query)) return 0.6;
+  // Numbers and sizes must match exactly: 4mm is not a typo for 6mm.
+  if (/\d/.test(query) || query.length < 4) return 0;
+  if (candidate[0] !== query[0]) return 0;
+  return within(query, candidate, query.length >= 7 ? 2 : 1) ? 0.4 : 0;
+}
 
-export function searchProducts(products: Product[], rawQuery: string): SearchHit[] {
-  const query = normalise(rawQuery).trim();
-  if (query.length < 2) return [];
+const bestIn = (query: string, list: string[]): number =>
+  list.reduce((best, candidate) => Math.max(best, wordScore(query, candidate)), 0);
+
+export function searchProducts(products: SearchProduct[], rawQuery: string): SearchHit[] {
+  const all = words(rawQuery);
+  if (rawQuery.trim().length < 2 || all.length === 0) return [];
+
+  const telling = all.filter((w) => !GENERIC.has(w));
+  if (telling.length === 0) return products.map((product) => ({ product, score: 0 }));
 
   const hits: SearchHit[] = [];
-
   for (const product of products) {
+    const name = words(`${product.name} ${product.slug}`);
+    const text = words(product.text);
+
     let score = 0;
-    for (const field of FIELDS) {
-      score += fuzzyScore(normalise(field.get(product)), query) * field.weight;
+    for (const query of telling) {
+      const match = Math.max(bestIn(query, name) * 6, bestIn(query, text));
+      if (match === 0) {
+        score = 0;
+        break;
+      }
+      score += match;
     }
     if (score > 0) hits.push({ product, score });
   }
@@ -77,12 +127,12 @@ export function searchProducts(products: Product[], rawQuery: string): SearchHit
   return hits.sort((a, b) => b.score - a.score);
 }
 
-/** Suggestions shown before anything is typed. */
+/** Suggestions shown before anything is typed. Each one must return belts. */
 export const SEARCH_SUGGESTIONS = [
-  'Championship belt',
-  'Replica title belt',
-  'Custom wrestling belt',
-  '24k gold',
-  'Boxing belt',
-  'CNC',
+  '24K gold',
+  '6mm CNC',
+  'Tag team',
+  'Brass',
+  'Red stones',
+  'Silver',
 ] as const;

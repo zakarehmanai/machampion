@@ -5,6 +5,9 @@ interface Props {
   body: string;
   ctaLabel?: string;
   ctaHref?: string;
+  /** A second way on, where there are two sensible ones. */
+  altLabel?: string;
+  altHref?: string;
   className?: string;
 }
 
@@ -20,18 +23,27 @@ export default function EmptyState({
   body,
   ctaLabel = 'Build your belt',
   ctaHref = '/build',
+  altLabel,
+  altHref,
   className = '',
 }: Props) {
   return (
     <div
-      className={`border-plate flex flex-col items-center rounded-[--radius-plate] bg-surface px-6 py-14 text-center ${className}`}
+      className={`border-plate flex flex-col items-center rounded-plate bg-surface px-6 py-14 text-center ${className}`}
     >
       <span aria-hidden="true" className="mb-5 block h-px w-16 bg-plated" />
-      <h3 className="text-xl text-ink">{title}</h3>
+      <h2 className="text-xl text-ink">{title}</h2>
       <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">{body}</p>
-      <Button href={ctaHref} variant="secondary" className="mt-7">
-        {ctaLabel}
-      </Button>
+      <div className="mt-7 flex flex-wrap justify-center gap-3">
+        <Button href={ctaHref} variant={altHref ? 'primary' : 'secondary'}>
+          {ctaLabel}
+        </Button>
+        {altLabel && altHref && (
+          <Button href={altHref} variant="secondary">
+            {altLabel}
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

@@ -7,8 +7,10 @@ import { CloseIcon } from '@/components/ui/Icons';
 /**
  * Toast host. Sits in the layout once.
  *
- * The container is a polite live region so screen readers hear cart
- * confirmations without focus being stolen mid-task.
+ * The container is a polite live region, so screen readers hear a message
+ * without focus being stolen mid-task. It sits below the cart panel and the
+ * other pop-ups (z-50 against z-60 and up): a message must never cover the
+ * button somebody is about to press.
  */
 export default function Toaster() {
   const toasts = useToasts((s) => s.toasts);
@@ -18,12 +20,12 @@ export default function Toaster() {
     <div
       aria-live="polite"
       aria-atomic="false"
-      className="toast-stack pointer-events-none fixed bottom-4 left-1/2 z-[90] flex w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 flex-col gap-2 sm:left-auto sm:right-4 sm:translate-x-0"
+      className="toast-stack pointer-events-none fixed bottom-4 left-1/2 z-50 flex w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 flex-col gap-2 sm:left-auto sm:right-4 sm:translate-x-0"
     >
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className="reveal pointer-events-auto flex items-center gap-3 rounded-[--radius-plate] border border-line bg-surface px-4 py-3 shadow-lg"
+          className="reveal pointer-events-auto flex items-center gap-3 rounded-plate border border-line bg-surface px-4 py-3 shadow-lg"
         >
           <p className="min-w-0 flex-1 font-body text-sm text-ink">{toast.message}</p>
 

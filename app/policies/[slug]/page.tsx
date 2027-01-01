@@ -9,13 +9,10 @@ interface Params {
 }
 
 /**
- * Policies are pre-built only once approved. That is also what keeps the
- * drafts out of the sitemap, which next-sitemap builds from the pre-built
- * routes — the same mechanism that keeps empty collections out. Listing a
- * noindex page in the sitemap is a contradiction Search Console reports as
- * "Submitted URL marked 'noindex'". The drafts still work if visited: they are
- * rendered on demand, marked noindex, and enter the sitemap at the first deploy
- * after `site.policies.approved` flips to true, with no other change needed.
+ * Policies are pre-built only once approved. The drafts still work if visited:
+ * they are rendered on demand and marked noindex. app/sitemap.ts reads the same
+ * `site.policies.approved` flag, so they join the sitemap when it flips to
+ * true, with no other change needed.
  */
 export function generateStaticParams() {
   if (!site.policies.approved) return [];
@@ -54,7 +51,7 @@ export default async function PolicyPage({ params }: Params) {
         is far cheaper than being contractually bound by terms nobody read.
       */}
       {!approved && (
-        <p className="mb-10 rounded-[--radius-plate] border border-primary/40 px-5 py-4 text-sm leading-relaxed text-muted">
+        <p className="mb-10 rounded-plate border border-primary/40 px-5 py-4 text-sm leading-relaxed text-muted">
           <strong className="text-ink">Draft.</strong> These terms are being finalised and are
           not yet in force. If anything here matters to your order, ask us and we will confirm it
           in writing.

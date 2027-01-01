@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useCart, selectSubtotal, selectCount } from '@/lib/cart';
-import { formatPrice } from '@/lib/format';
+import { MAX_QUANTITY, useCart, selectSubtotal, selectCount } from '@/lib/cart';
+import { formatPrice, listText } from '@/lib/format';
 import { site, whatsAppHref } from '@/lib/site';
 import { useHydrated } from '@/lib/useHydrated';
-import { recordOrder } from '@/lib/recordOrder';
+import { useDialog } from '@/lib/useDialog';
+import { cartMessage, recordCart } from '@/lib/cartHandoff';
 import { CloseIcon, WhatsAppIcon } from '@/components/ui/Icons';
 
 export default function CartDrawer() {
@@ -22,74 +22,35 @@ export default function CartDrawer() {
   const count = useCart(selectCount);
   const hydrated = useHydrated();
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [isOpen, close]);
+  const panel = useDialog(isOpen && hydrated, close);
 
   if (!isOpen || !hydrated) return null;
 
-  const message = [
-    'Hi, I would like to order:',
-    '',
-    ...items.map(
-      (i) =>
-        `${i.quantity} × ${i.name}\n  ${i.specLines.join('\n  ')}\n  ${formatPrice(
-          i.unitPrice * i.quantity,
-          i.currency
-        )}`
-    ),
-    '',
-    `Subtotal: ${formatPrice(subtotal)}`,
-    notes.trim() ? `\nNotes: ${notes.trim()}` : '',
-  ].join('\n');
-
-  const wa = whatsAppHref(message);
+  const wa = whatsAppHref(cartMessage(items, notes, subtotal));
 
   /* Shown under the buttons so people know card and crypto exist before they
      commit to the WhatsApp route. */
   const payMethods = [
     site.paypalManual.email ? 'PayPal' : null,
-    site.cryptoWallets.length > 0 ? 'Crypto' : null,
+    site.cryptoWallets.length === 1 ? site.cryptoWallets[0]!.label : null,
+    site.cryptoWallets.length > 1 ? 'Crypto' : null,
     wa ? 'WhatsApp' : null,
   ].filter(Boolean) as string[];
 
-  /*
-   * Log the intent before the tab leaves for WhatsApp. We cannot read the
-   * conversation afterwards, so without this an order only exists if the
-   * customer actually sends the message. Never blocks the handoff.
-   */
-  const logIntent = () => {
-    void recordOrder({
-      kind: 'cart',
-      channel: wa ? 'whatsapp' : 'copy',
-      note: notes,
-      items: items.map((i) => ({
-        slug: i.slug,
-        variantId: typeof i.selection.variant === 'string' ? i.selection.variant : null,
-        quantity: i.quantity,
-        specLines: i.specLines,
-      })),
-    });
-  };
+  const logIntent = () => recordCart(items, notes, wa ? 'whatsapp' : 'copy');
 
   return (
     <div className="fixed inset-0 z-[75]">
       <button
         type="button"
         aria-label="Close cart"
+        tabIndex={-1}
         onClick={close}
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
       />
 
       <div
+        ref={panel}
         role="dialog"
         aria-modal="true"
         aria-label="Shopping cart"
@@ -112,13 +73,22 @@ export default function CartDrawer() {
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-5 px-8 text-center">
             <p className="text-base text-muted">Your cart is empty.</p>
-            <Link
-              href="/build"
-              onClick={close}
-              className="rounded-[--radius-plate] bg-primary px-6 py-3 font-display text-sm uppercase tracking-wide text-on-primary hover:bg-primary-hover"
-            >
-              Build your belt
-            </Link>
+            <div className="flex flex-col gap-3">
+              <Link
+                href="/collections/all-championship-belts"
+                onClick={close}
+                className="rounded-plate bg-primary px-6 py-3 font-display text-sm uppercase tracking-wide text-on-primary hover:bg-primary-hover"
+              >
+                Browse all belts
+              </Link>
+              <Link
+                href="/build"
+                onClick={close}
+                className="rounded-plate border border-subtle/40 px-6 py-3 font-display text-sm uppercase tracking-wide text-ink hover:border-primary hover:text-link"
+              >
+                Design your own
+              </Link>
+            </div>
           </div>
         ) : (
           <>
@@ -126,7 +96,7 @@ export default function CartDrawer() {
               {items.map((item) => (
                 <li key={item.key} className="flex gap-4 border-b border-line py-4 last:border-0">
                   {item.image && (
-                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-[--radius-plate] bg-surface">
+                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-plate bg-surface">
                       <Image src={item.image} alt={item.imageAlt} fill sizes="80px" className="object-cover" />
                     </div>
                   )}
@@ -146,7 +116,7 @@ export default function CartDrawer() {
                     </ul>
 
                     <div className="mt-2.5 flex items-center justify-between gap-3">
-                      <div className="inline-flex items-center rounded-[--radius-plate] border border-subtle/25">
+                      <div className="inline-flex items-center rounded-plate border border-subtle/25">
                         <button
                           type="button"
                           onClick={() => setQuantity(item.key, item.quantity - 1)}
@@ -161,8 +131,9 @@ export default function CartDrawer() {
                         <button
                           type="button"
                           onClick={() => setQuantity(item.key, item.quantity + 1)}
+                          disabled={item.quantity >= MAX_QUANTITY}
                           aria-label={`Increase quantity of ${item.name}`}
-                          className="grid h-8 w-8 place-items-center text-ink hover:text-link"
+                          className="grid h-8 w-8 place-items-center text-ink hover:text-link disabled:opacity-30"
                         >
                           +
                         </button>
@@ -195,7 +166,7 @@ export default function CartDrawer() {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Deadline, engraving details, anything else…"
-                className="w-full rounded-[--radius-plate] border border-subtle/25 bg-surface px-3 py-2 font-body text-sm text-ink placeholder:text-subtle/60 focus:border-primary focus:outline-none"
+                className="w-full rounded-plate border border-subtle/25 bg-surface px-3 py-2 font-body text-sm text-ink placeholder:text-subtle/60 focus:border-primary focus:outline-none"
               />
 
               <div className="mt-4 flex items-baseline justify-between">
@@ -206,7 +177,7 @@ export default function CartDrawer() {
               </div>
               <p className="mt-1 text-2xs text-muted">
                 {payMethods.length > 1
-                  ? `Free shipping to ${site.shipping.freeTo.join(', ')}.`
+                  ? `Free shipping to the ${listText(site.shipping.freeTo)}.`
                   : 'Shipping and final price confirmed on your quote.'}
               </p>
 
@@ -220,7 +191,7 @@ export default function CartDrawer() {
                 <Link
                   href="/cart"
                   onClick={close}
-                  className="inline-flex w-full items-center justify-center rounded-[--radius-plate] bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary hover:bg-primary-hover"
+                  className="inline-flex w-full items-center justify-center rounded-plate bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary hover:bg-primary-hover"
                 >
                   Checkout
                 </Link>
@@ -231,7 +202,7 @@ export default function CartDrawer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={logIntent}
-                    className="inline-flex w-full items-center justify-center gap-2.5 rounded-[--radius-plate] border border-subtle/40 px-6 py-3.5 font-display text-sm uppercase tracking-wide text-ink hover:border-primary hover:text-link"
+                    className="inline-flex w-full items-center justify-center gap-2.5 rounded-plate border border-subtle/40 px-6 py-3.5 font-display text-sm uppercase tracking-wide text-ink hover:border-primary hover:text-link"
                   >
                     <WhatsAppIcon className="h-5 w-5" />
                     Order on WhatsApp
@@ -240,7 +211,7 @@ export default function CartDrawer() {
                   <Link
                     href="/contact"
                     onClick={close}
-                    className="inline-flex w-full items-center justify-center rounded-[--radius-plate] border border-subtle/40 px-6 py-3.5 font-display text-sm uppercase tracking-wide text-ink hover:border-primary hover:text-link"
+                    className="inline-flex w-full items-center justify-center rounded-plate border border-subtle/40 px-6 py-3.5 font-display text-sm uppercase tracking-wide text-ink hover:border-primary hover:text-link"
                   >
                     Request a quote
                   </Link>

@@ -8,7 +8,7 @@
  */
 export default function DbHealthBanner({ reason }: { reason: 'quota' | 'unreachable' }) {
   return (
-    <div role="alert" className="rounded-[--radius-plate] border border-primary/60 p-5">
+    <div role="alert" className="rounded-plate border border-primary/60 p-5">
       <p className="font-body text-2xs font-semibold uppercase tracking-[0.16em] text-link">
         Database unavailable
       </p>

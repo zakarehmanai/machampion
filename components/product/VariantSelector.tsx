@@ -4,6 +4,8 @@ import type { VariantGroup } from '@/lib/variants';
 
 interface Props {
   group: VariantGroup;
+  /** Small product photo, shown beside the "As pictured" choice. */
+  photo?: string;
   value: string;
   onChange: (optionId: string) => void;
 }
@@ -13,7 +15,7 @@ interface Props {
  * screen-reader behaviour is native — arrow keys move between options and the
  * group announces its label.
  */
-export default function VariantSelector({ group, value, onChange }: Props) {
+export default function VariantSelector({ group, photo, value, onChange }: Props) {
   const isSwatch = group.options.some((o) => o.swatch);
 
   return (
@@ -40,12 +42,22 @@ export default function VariantSelector({ group, value, onChange }: Props) {
               />
               <label
                 htmlFor={id}
-                className={`flex cursor-pointer items-center gap-3 rounded-[--radius-plate] border px-3.5 py-3 transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus ${
+                className={`flex cursor-pointer items-center gap-3 rounded-plate border px-3.5 py-3 transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus ${
                   checked
                     ? 'border-primary bg-primary/5'
                     : 'border-subtle/25 hover:border-subtle/60'
                 }`}
               >
+                {option.id === 'as-pictured' && photo && (
+                  // eslint-disable-next-line @next/next/no-img-element -- 24px, already tiny
+                  <img
+                    src={photo}
+                    alt=""
+                    width={24}
+                    height={24}
+                    className="h-6 w-6 shrink-0 rounded-full border border-subtle/40 object-cover"
+                  />
+                )}
                 {option.swatch && (
                   <span
                     aria-hidden="true"

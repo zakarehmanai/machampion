@@ -6,7 +6,7 @@ import OrderConfirmation from '@/components/order/OrderConfirmation';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Order confirmed',
+  title: 'Order received',
   // Never indexed: the URL carries an order reference and an access token.
   robots: { index: false, follow: false, nocache: true },
 };
@@ -32,13 +32,12 @@ export default async function OrderConfirmationPage({
         intro="That link is missing a valid order reference."
       >
         <p className="max-w-xl text-sm leading-relaxed text-muted">
-          If you have just paid, check your email or the message we sent for your reference, then
-          look it up on the{' '}
+          If you have your reference, look your order up on the{' '}
           <Link href="/track-order" className="text-link hover:underline">
             track order page
           </Link>
-          . If anything looks wrong, message us — we can find your order from your name and the
-          date.
+          . If you have paid and lost it, message us with your name and the date you paid. We can
+          find your order from that.
         </p>
       </PageShell>
     );
@@ -47,8 +46,8 @@ export default async function OrderConfirmationPage({
   return (
     <PageShell
       eyebrow="Orders"
-      title="Order confirmed"
-      intro="Here is everything we hold for this order. Nothing else is needed from you right now."
+      title="Order received"
+      intro="Here is what we have for this order."
     >
       <OrderConfirmation reference={reference} token={t ?? null} />
     </PageShell>

@@ -113,7 +113,7 @@ export default function SupportNotifier() {
       <ChatIcon className="h-5 w-5" />
       <span className="font-display text-sm uppercase tracking-wide">Support</span>
       {unread > 0 && (
-        <span className="grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1.5 text-[0.6875rem] font-bold text-on-accent">
+        <span className="grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1.5 text-2xs font-bold text-on-accent">
           {unread > 99 ? '99+' : unread}
         </span>
       )}

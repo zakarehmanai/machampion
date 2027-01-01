@@ -30,6 +30,8 @@ export function revalidateCatalogue(): void {
     ['/', 'page'],
     ['/collections', 'page'],
     ['/collections/[slug]', 'page'],
+    ['/collections/[slug]/page/[page]', 'page'],
+    ['/catalogue.json', 'page'],
     ['/products/[slug]', 'page'],
     ['/custom', 'page'],
     ['/search', 'page'],

@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { ensureOrdersTable } from '@/lib/db-schema';
 import { getAllProducts } from '@/lib/products';
 import { authoritativeLineTotal } from '@/lib/pricing';
+import { chosenOptions } from '@/lib/orderOptions';
 import { getSessionUser } from '@/lib/session';
 
 export const runtime = 'nodejs';
@@ -132,9 +133,7 @@ export async function POST(request: Request) {
         quantity,
         unitPrice,
         total,
-        specLines: Array.isArray(line.specLines)
-          ? (line.specLines as unknown[]).slice(0, 12).map((s) => text(s, 160))
-          : [],
+        specLines: chosenOptions(line.specLines, priced?.variant ? product.variantLabel ?? 'Build' : null),
       });
     }
 

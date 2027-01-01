@@ -70,7 +70,7 @@ export default async function AdminShell({ title, intro, action, children }: Pro
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-[--radius-plate] px-3 py-2 font-body text-xs font-semibold uppercase tracking-[0.14em] text-muted transition-colors hover:bg-surface hover:text-ink"
+              className="rounded-plate px-3 py-2 font-body text-xs font-semibold uppercase tracking-[0.14em] text-muted transition-colors hover:bg-surface hover:text-ink"
             >
               {item.label}
             </Link>

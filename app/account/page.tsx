@@ -168,7 +168,7 @@ export default async function AccountPage({
         <SignOutButton />
       </div>
 
-      <section className="mb-12 rounded-[--radius-plate] border border-line p-6">
+      <section className="mb-12 rounded-plate border border-line p-6">
         <h2 className="text-2xl text-ink">
           {passwordSet ? 'Change your password' : 'Set a password'}
         </h2>
@@ -200,7 +200,7 @@ export default async function AccountPage({
           {orders.map((order) => (
             <li
               key={order.reference}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-[--radius-plate] border border-line p-5"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-plate border border-line p-5"
             >
               <div className="min-w-0">
                 <p className="font-display text-lg text-ink">{order.reference}</p>

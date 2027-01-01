@@ -70,13 +70,13 @@ export default function ResetLinkIssuer({ presetEmail = '' }: { presetEmail?: st
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-[--radius-plate] border border-subtle/25 bg-canvas px-4 py-2.5 font-body text-sm text-ink focus:border-primary focus:outline-none"
+            className="w-full rounded-plate border border-subtle/25 bg-canvas px-4 py-2.5 font-body text-sm text-ink focus:border-primary focus:outline-none"
           />
         </div>
         <button
           type="submit"
           disabled={busy || !email}
-          className="rounded-[--radius-plate] border border-subtle/40 px-5 py-2.5 font-body text-xs font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:border-primary hover:text-link disabled:opacity-40"
+          className="rounded-plate border border-subtle/40 px-5 py-2.5 font-body text-xs font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:border-primary hover:text-link disabled:opacity-40"
         >
           {busy ? 'Creating…' : 'Create link'}
         </button>
@@ -89,7 +89,7 @@ export default function ResetLinkIssuer({ presetEmail = '' }: { presetEmail?: st
       )}
 
       {url && (
-        <div className="mt-4 rounded-[--radius-plate] border border-line p-4">
+        <div className="mt-4 rounded-plate border border-line p-4">
           <p className="font-body text-2xs font-semibold uppercase tracking-[0.16em] text-link">
             Send this to the customer — it expires in 1 hour
           </p>
@@ -97,7 +97,7 @@ export default function ResetLinkIssuer({ presetEmail = '' }: { presetEmail?: st
           <button
             type="button"
             onClick={copy}
-            className="mt-3 rounded-[--radius-plate] border border-subtle/40 px-4 py-2 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-ink hover:border-primary hover:text-link"
+            className="mt-3 rounded-plate border border-subtle/40 px-4 py-2 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-ink hover:border-primary hover:text-link"
           >
             {copied ? 'Copied' : 'Copy link'}
           </button>

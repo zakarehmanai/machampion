@@ -154,16 +154,19 @@ function privacy(): Policy {
         paragraphs: ['We collect only what we need to build and deliver your belt.'],
         bullets: [
           'Order details — the belts you chose, your build options, any engraving text, and any notes you add.',
-          'Contact details — your name and email address when you place an order or submit a custom build request.',
+          'Contact details — your name, email address and, if you give it, your phone number when you place an order or ask for a custom belt.',
+          'Your delivery address — when you pay for an order, so we know where to send the belt.',
+          'Artwork and instructions — the files and notes you send with a custom belt request.',
+          'Support messages — what you write, and the files you attach, when you use the chat or the contact form.',
           'Reviews — the name you choose to display, your rating and your review text.',
-          'Payment references — if you pay by cryptocurrency, the transaction reference and any screenshot you send us so we can confirm the payment.',
+          'Payment references — the PayPal or cryptocurrency transaction reference, and any screenshot you send us, so we can confirm the payment.',
           'A technical identifier — a one-way hash of your IP address and browser, used only to stop spam and repeated submissions. We do not store your IP address itself and the hash cannot be reversed.',
         ],
       },
       {
         heading: 'What we do not collect',
         paragraphs: [
-          'We do not store card numbers. Card payments are handled entirely by PayPal, who never share your card details with us.',
+          'We never ask for card numbers. If you pay with PayPal, your card details stay with PayPal.',
           'We do not sell or rent your information to anyone, and we do not use it to build advertising profiles.',
         ],
       },
@@ -171,7 +174,8 @@ function privacy(): Policy {
         heading: 'Information stored in your browser',
         paragraphs: [
           'Your cart, wishlist, recently viewed belts, saved Belt Builder progress and your light or dark theme preference are stored in your own browser, not on our servers. Clearing your browser data removes them.',
-          'These are not tracking cookies and are not shared with third parties.',
+          'If you sign in or open a support chat, a cookie keeps you signed in or connected to that chat.',
+          'None of this is used for tracking, and none of it is shared with third parties.',
         ],
       },
       {
@@ -179,7 +183,7 @@ function privacy(): Policy {
         paragraphs: ['We share the minimum necessary with the services that run this shop:'],
         bullets: [
           'Our hosting and database providers, which store your order so we can fulfil it.',
-          'PayPal, if you pay by card, to process that payment.',
+          'PayPal, if you pay with it, to process that payment.',
           'The courier, which needs your delivery address to bring you your belt.',
         ],
       },

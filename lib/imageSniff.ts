@@ -18,6 +18,9 @@ export type SniffedType = 'image/jpeg' | 'image/png' | 'image/webp';
 const startsWith = (buf: Uint8Array, bytes: number[], offset = 0): boolean =>
   bytes.every((b, i) => buf[offset + i] === b);
 
+/** True when the file starts the way every PDF does: "%PDF-". */
+export const isPdf = (buf: Uint8Array): boolean => startsWith(buf, [0x25, 0x50, 0x44, 0x46, 0x2d]);
+
 /** Returns the real type, or null when the bytes are not a supported image. */
 export function sniffImageType(buf: Uint8Array): SniffedType | null {
   // JPEG: FF D8 FF

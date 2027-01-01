@@ -1,9 +1,9 @@
 /**
  * Renders a JSON-LD block.
  *
- * `JSON.stringify` is what makes this safe: the value is data we constructed,
- * never raw user input, and stringify escapes the quotes and backslashes that
- * would otherwise break out of the script tag.
+ * Product data includes customers' reviews, so the text cannot be trusted.
+ * `JSON.stringify` escapes quotes and backslashes. It leaves `<` alone, and
+ * `</script>` inside a review would end the tag early, so `<` is escaped below.
  */
 export default function JsonLd({ data }: { data: object }) {
   return (

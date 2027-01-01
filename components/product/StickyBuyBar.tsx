@@ -58,7 +58,7 @@ export default function StickyBuyBar({
   return (
     <div
       aria-hidden={!visible}
-      className={`fixed inset-x-0 bottom-0 z-[70] border-t border-line bg-surface/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur transition-transform duration-200 motion-reduce:transition-none lg:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur transition-transform duration-200 motion-reduce:transition-none lg:hidden ${
         visible ? 'translate-y-0' : 'pointer-events-none translate-y-full'
       }`}
     >
@@ -75,7 +75,7 @@ export default function StickyBuyBar({
           // Taken out of the tab order while hidden, so a keyboard user never
           // lands on an invisible button.
           tabIndex={visible ? 0 : -1}
-          className="shrink-0 rounded-[--radius-plate] bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
+          className="shrink-0 rounded-plate bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
         >
           {soldOut ? 'Sold out' : added ? 'Added ✓' : 'Add to cart'}
         </button>

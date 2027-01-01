@@ -17,10 +17,9 @@ export default async function Reviews() {
   const aggregate = await getAggregateRating();
 
   return (
-    <section className="border-t border-line py-16 sm:py-20" aria-labelledby="reviews-title">
+    <section className="border-t border-line py-14 sm:py-20" aria-labelledby="reviews-title">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionHeading
-          eyebrow="Reviews"
           title="What customers say"
           titleId="reviews-title"
           intro={
@@ -40,10 +39,10 @@ export default async function Reviews() {
           }
         />
 
-        <ul className="mt-12 grid gap-5 md:grid-cols-3">
+        <ul className="mt-9 grid gap-5 md:grid-cols-3">
           {reviews.map((review) => (
             <li key={review.id}>
-              <figure className="border-plate flex h-full flex-col rounded-[--radius-plate] bg-surface p-6">
+              <figure className="border-plate flex h-full flex-col rounded-plate bg-surface p-6">
                 <StarRating rating={review.rating} size="md" />
                 <blockquote className="mt-4 flex-1">
                   <p className="font-body text-sm font-semibold uppercase tracking-wide text-ink">

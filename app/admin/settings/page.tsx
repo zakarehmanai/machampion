@@ -87,7 +87,7 @@ export default async function AdminSettings() {
         )}
 
         {pending.length > 0 && (
-          <div className="mb-8 rounded-[--radius-plate] border border-primary/50 p-5">
+          <div className="mb-8 rounded-plate border border-primary/50 p-5">
             <p className="font-body text-2xs font-semibold uppercase tracking-[0.16em] text-link">
               {pending.length} waiting for a link
             </p>

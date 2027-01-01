@@ -2,10 +2,19 @@
 
 import { useEffect, useState } from 'react';
 import type { SVGProps } from 'react';
+import { THEME_KEY } from '@/lib/theme';
 
 type Theme = 'light' | 'dark';
 
-const STORAGE_KEY = 'ma-theme';
+/** Null when nothing is saved, or when the browser blocks storage and throws. */
+function savedTheme(): Theme | null {
+  try {
+    const stored = window.localStorage.getItem(THEME_KEY);
+    return stored === 'light' || stored === 'dark' ? stored : null;
+  } catch {
+    return null;
+  }
+}
 
 const iconBase = {
   viewBox: '0 0 24 24',
@@ -43,19 +52,18 @@ export default function ThemeToggle() {
   /* Read the resolved theme after mount — the inline head script has already
      applied it, so this only syncs the button's label. */
   useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY) as Theme | null;
-    if (stored === 'light' || stored === 'dark') {
-      setTheme(stored);
-      return;
-    }
-    setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    setTheme(savedTheme() ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   }, []);
 
   const toggle = () => {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
     document.documentElement.setAttribute('data-theme', next);
-    window.localStorage.setItem(STORAGE_KEY, next);
+    try {
+      window.localStorage.setItem(THEME_KEY, next);
+    } catch {
+      // Storage blocked: the choice lasts until the page is closed.
+    }
   };
 
   return (
@@ -71,18 +79,3 @@ export default function ThemeToggle() {
     </button>
   );
 }
-
-/**
- * Runs before first paint to stop a light flash for dark-mode visitors.
- * Injected as a raw string in the document head — it must not wait for React.
- */
-export const themeInitScript = `
-(function () {
-  try {
-    var stored = localStorage.getItem('${STORAGE_KEY}');
-    if (stored === 'light' || stored === 'dark') {
-      document.documentElement.setAttribute('data-theme', stored);
-    }
-  } catch (e) {}
-})();
-`;

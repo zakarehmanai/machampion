@@ -46,7 +46,7 @@ export default function AuthForm({ googleEnabled }: { googleEnabled: boolean }) 
   };
 
   const field =
-    'w-full rounded-[--radius-plate] border border-subtle/25 bg-canvas px-4 py-2.5 font-body text-sm text-ink placeholder:text-subtle/60 focus:border-primary focus:outline-none';
+    'w-full rounded-plate border border-subtle/25 bg-canvas px-4 py-2.5 font-body text-sm text-ink placeholder:text-subtle/60 focus:border-primary focus:outline-none';
   const label =
     'mb-1.5 block font-body text-2xs font-semibold uppercase tracking-[0.2em] text-subtle';
 
@@ -168,7 +168,7 @@ export default function AuthForm({ googleEnabled }: { googleEnabled: boolean }) 
         <button
           type="submit"
           disabled={busy}
-          className="rounded-[--radius-plate] bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
+          className="rounded-plate bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
         >
           {busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
         </button>
@@ -194,7 +194,7 @@ export default function AuthForm({ googleEnabled }: { googleEnabled: boolean }) 
 
           <a
             href="/api/auth/google"
-            className="flex w-full items-center justify-center gap-3 rounded-[--radius-plate] border border-subtle/40 px-6 py-3.5 font-body text-sm font-semibold text-ink transition-colors hover:border-primary hover:text-link"
+            className="flex w-full items-center justify-center gap-3 rounded-plate border border-subtle/40 px-6 py-3.5 font-body text-sm font-semibold text-ink transition-colors hover:border-primary hover:text-link"
           >
             <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285F4" d="M21.6 12.2c0-.6-.1-1.3-.2-1.9H12v3.6h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.2Z" />

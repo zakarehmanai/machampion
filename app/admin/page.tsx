@@ -41,7 +41,10 @@ async function loadStats(): Promise<Stats | null> {
           WHERE created_at > NOW() - INTERVAL '7 days'
             AND status NOT IN ('cancelled'))                                   AS revenue_week,
         (SELECT COUNT(*)::int FROM orders
-          WHERE payment_method = 'crypto' AND payment_verified = FALSE)        AS payments_awaiting,
+          -- Both are paid by hand and checked by hand. PayPal was not counted.
+          WHERE payment_method IN ('crypto', 'paypal')
+            AND payment_verified = FALSE
+            AND status <> 'cancelled')                                         AS payments_awaiting,
         (SELECT COUNT(*)::int FROM reviews WHERE status = 'pending')           AS reviews_pending,
         (SELECT COUNT(*)::int FROM products)                                   AS products,
         (SELECT COUNT(*)::int FROM products WHERE shop_visible = FALSE)        AS hidden
@@ -79,7 +82,7 @@ function Tile({
   return (
     <Link
       href={href}
-      className={`rounded-[--radius-plate] border p-5 transition-colors hover:border-primary ${
+      className={`rounded-plate border p-5 transition-colors hover:border-primary ${
         urgent ? 'border-primary/50' : 'border-line'
       }`}
     >
@@ -129,7 +132,7 @@ export default async function AdminDashboard() {
               urgent={stats.ordersOpen > 0}
             />
             <Tile
-              label="Crypto payments to verify"
+              label="Payments to verify"
               value={String(stats.paymentsAwaiting)}
               href="/admin/orders"
               urgent={stats.paymentsAwaiting > 0}

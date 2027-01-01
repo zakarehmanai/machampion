@@ -1,121 +1,109 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { seoFor } from '@/lib/seoMeta';
 import PageShell from '@/components/ui/PageShell';
 import Button from '@/components/ui/Button';
 import { site, yearsInBusiness } from '@/lib/site';
+import { ALL_BELTS_SLUG } from '@/lib/tiers';
 import { FactoryIcon, GlobeIcon, HideIcon, PlatingIcon } from '@/components/ui/Icons';
 
-export const metadata: Metadata = {
-  ...seoFor("/about")!,
-};
+export const metadata: Metadata = { ...seoFor('/about')! };
 
 /**
- * Written from what the client has actually told us: in-house manufacturing,
- * real cowhide, 24k plating, worldwide shipping — plus material facts that are
- * true of the craft itself.
+ * Written from what the client has told us: in-house manufacturing, real
+ * cowhide, 24k plating, worldwide shipping, plus facts about the craft itself.
  *
  * Founding year, team size and workshop location are NOT invented. Each of
- * those sections renders only when the corresponding value exists in
- * lib/site.ts, so the page is honest today and gets richer the moment those
- * facts land. See TODO-BEFORE-LAUNCH.md.
+ * those sections renders only when the value exists in lib/site.ts.
  */
 
 const STAGES = [
   {
     Icon: FactoryIcon,
-    title: 'Cut and machined',
-    body: 'Plates start as solid stock or a die-cast blank. On our CNC tiers the design is machined straight out of the metal, which is what produces relief deep enough to throw a real shadow.',
+    title: 'The plates are cut',
+    body: 'Brass is etched, zinc is cast, and CNC plates are cut by machine from solid metal. The deeper the cut, the more the design stands out and the more shadow it throws.',
   },
   {
     Icon: PlatingIcon,
-    title: 'Plated',
-    body: 'Plates are polished before plating, not after. That base is what gives 24k gold its depth — plate over an unpolished surface and the finish looks flat no matter how much gold goes on.',
+    title: 'They are polished, then plated',
+    body: 'Polishing comes first because plating follows whatever is under it. Gold over a smooth base looks deep and bright. Gold over scratches still shows the scratches.',
   },
   {
     Icon: HideIcon,
-    title: 'Strapped',
-    body: 'Straps are cut from full-grain cowhide, tooled, and on our premium builds finished with a sealed, painted edge rather than a raw cut one.',
+    title: 'The strap is made',
+    body: 'We cut the strap from cowhide, tool the border and fit the snaps. Premium builds also get a sealed, painted edge.',
   },
   {
     Icon: GlobeIcon,
-    title: 'Assembled and shipped',
-    body: 'Every plate is set and fixed to the strap by hand, checked, and packed for shipping anywhere in the world.',
+    title: 'The belt is put together',
+    body: 'Each plate is fixed to the strap by hand. Then the belt is checked and packed for delivery.',
   },
 ] as const;
+
+const LINK = 'text-link underline decoration-link/35 underline-offset-4 hover:decoration-link';
 
 export default function AboutPage() {
   const years = yearsInBusiness();
 
   return (
     <PageShell
-      eyebrow="About"
+      path="/about"
+      name="About us"
       title="We make championship belts"
-      intro="Not a reseller, not a drop-shipper. The belts we sell are the belts we build — cut, plated, stitched and assembled on our own benches."
+      intro="We are not a reseller. We cut, plate, stitch and assemble our belts in our own workshop, and ship them worldwide."
     >
-      <div className="max-w-2xl">
-        <p className="text-base leading-relaxed text-muted">
-          A championship belt is judged up close. People pick it up, turn it over, run a thumb
-          across the etching. That is why we care more about plate depth and edge finish than
-          about listing hundreds of designs — a belt that looks right in a photo and wrong in
-          the hand is a belt that gets sent back.
+      <div className="max-w-2xl text-base leading-relaxed text-muted">
+        <p>
+          People judge a championship belt up close. They pick it up, turn it over and run a thumb
+          across the plate. So we spend our time on what they will notice: how deep the design is
+          cut, how even the plating is and how the edge of the strap is finished.
         </p>
-        <p className="mt-4 text-base leading-relaxed text-muted">
-          We build replica-style title belts, boxing and MMA belts, fantasy league trophies,
-          corporate awards, and one-off commissions from customer artwork. Same benches, same
-          people, whatever the order.
+        <p className="mt-4">
+          We make wrestling title belts, boxing and MMA belts, fantasy league trophies, company
+          awards and single belts from a customer’s own artwork. You can{' '}
+          <Link href={`/collections/${ALL_BELTS_SLUG}`} className={LINK}>shop our designs</Link> or{' '}
+          <Link href="/custom" className={LINK}>have one made</Link>.
         </p>
-        {years !== null && (
-          <p className="mt-4 text-base leading-relaxed text-muted">
-            We have been making belts for {years} years.
-          </p>
-        )}
+        {years !== null && <p className="mt-4">We have been making belts for {years} years.</p>}
       </div>
 
       <section aria-labelledby="how" className="mt-16">
-        <h2 id="how" className="text-2xl text-ink">
-          How a belt is made
-        </h2>
-        <ol className="mt-8 grid gap-8 sm:grid-cols-2">
-          {STAGES.map(({ Icon, title, body }, i) => (
+        <h2 id="how" className="text-3xl text-ink">How we make a belt</h2>
+        <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {STAGES.map(({ Icon, title, body }) => (
             <li key={title}>
-              <div className="flex items-center gap-3">
-                <Icon className="h-6 w-6 text-gold" />
-                <span className="font-display text-lg text-plated">0{i + 1}</span>
-              </div>
-              <h3 className="mt-3 font-body text-base font-semibold uppercase tracking-wide text-ink">
-                {title}
-              </h3>
+              <Icon className="h-7 w-7 text-gold" />
+              <h3 className="mt-4 font-body text-base font-semibold normal-case text-ink">{title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
             </li>
           ))}
         </ol>
+        <p className="mt-8 text-base text-muted">
+          Read more in{' '}
+          <Link href="/blog/how-championship-belts-are-made" className={LINK}>
+            how championship belts are made
+          </Link>
+          .
+        </p>
       </section>
 
       {site.address.city && (
         <section aria-labelledby="where" className="mt-16">
-          <h2 id="where" className="text-2xl text-ink">
-            Where we are
-          </h2>
+          <h2 id="where" className="text-3xl text-ink">Where we are</h2>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">
-            Our workshop is in {[site.address.city, site.address.country].filter(Boolean).join(', ')}
-            , and we ship worldwide.
+            Our workshop is in {[site.address.city, site.address.country].filter(Boolean).join(', ')}.
           </p>
         </section>
       )}
 
       <div className="mt-16 border-t border-line pt-10">
-        <h2 className="text-2xl text-ink">Have something in mind?</h2>
-        <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">
-          Spec it in the builder and we will quote it, or send us a sketch and we will draw it
-          up.
+        <h2 className="text-3xl text-ink">Talk to the people who make them</h2>
+        <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
+          Ask about a belt, a deadline or a design. Your message goes to the workshop.
         </p>
         <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-          <Button href="/build" size="lg">
-            Build your belt
-          </Button>
-          <Button href="/custom" variant="secondary" size="lg">
-            See our work
-          </Button>
+          <Button href="/contact" size="lg">Contact us</Button>
+          <Button href="/build" variant="secondary" size="lg">Design your belt</Button>
         </div>
       </div>
     </PageShell>

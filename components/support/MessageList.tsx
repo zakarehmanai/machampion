@@ -105,7 +105,7 @@ export default function MessageList({
                   </div>
 
                   <div
-                    className={`mt-0.5 flex items-center gap-1 px-1 text-[0.6875rem] tabular-nums text-subtle ${
+                    className={`mt-0.5 flex items-center gap-1 px-1 text-2xs tabular-nums text-subtle ${
                       mine ? 'justify-end' : ''
                     }`}
                   >
@@ -149,7 +149,7 @@ function DaySeparator({ label }: { label: string }) {
   return (
     <li className="my-3 flex items-center gap-3" aria-label={label}>
       <span className="h-px flex-1 bg-line" />
-      <span className="font-body text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-subtle">{label}</span>
+      <span className="font-body text-2xs font-semibold uppercase tracking-[0.18em] text-subtle">{label}</span>
       <span className="h-px flex-1 bg-line" />
     </li>
   );
@@ -216,7 +216,7 @@ function Attachment({ message, mine }: { message: UiMessage; mine: boolean }) {
       <FileIcon className="h-5 w-5 shrink-0" />
       <span className="min-w-0">
         <span className="block truncate text-sm font-semibold">{a.name}</span>
-        <span className="block text-[0.6875rem] opacity-80">PDF · {fileSize(a.size)}</span>
+        <span className="block text-2xs opacity-80">PDF · {fileSize(a.size)}</span>
       </span>
     </a>
   );

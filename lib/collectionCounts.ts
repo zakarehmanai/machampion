@@ -6,7 +6,8 @@ import { MAIN_NAV, type NavGroup } from './nav';
 
 /**
  * A collection is only LISTED — in the menus, the footer, the homepage and the
- * collections index — once it holds at least this many belts.
+ * collections index — once it holds at least this many belts, or has a page
+ * about having one made (`madeToOrder` in lib/leagues.ts).
  *
  * Seven of the fourteen collection pages in the menu used to lead to "Nothing
  * listed here yet". A dead end costs a customer's trust, and a page with one
@@ -48,8 +49,9 @@ function collectionSlug(href: string): string | null {
   return COLLECTION_HREF.exec(href)?.[1] ?? null;
 }
 
-/** True when a collection has enough belts to be offered in navigation. */
+/** True when a collection has enough to offer to be linked to. */
 export async function isListed(slug: string): Promise<boolean> {
+  if (LEAGUE_COLLECTIONS.some((l) => l.slug === slug && l.madeToOrder)) return true;
   return ((await collectionCounts()).get(slug) ?? 0) >= MIN_LISTED;
 }
 
@@ -61,13 +63,16 @@ export async function isListed(slug: string): Promise<boolean> {
  * as an empty heading.
  */
 export async function visibleNav(): Promise<NavGroup[]> {
-  const counts = await collectionCounts();
-
-  return MAIN_NAV.map((group) => ({
-    ...group,
-    links: group.links.filter((link) => {
-      const slug = collectionSlug(link.href);
-      return slug === null || (counts.get(slug) ?? 0) >= MIN_LISTED;
-    }),
-  })).filter((group) => group.links.length > 0);
+  const groups = await Promise.all(
+    MAIN_NAV.map(async (group) => {
+      const shown = await Promise.all(
+        group.links.map((link) => {
+          const slug = collectionSlug(link.href);
+          return slug === null || isListed(slug);
+        })
+      );
+      return { ...group, links: group.links.filter((_, i) => shown[i]) };
+    })
+  );
+  return groups.filter((group) => group.links.length > 0);
 }

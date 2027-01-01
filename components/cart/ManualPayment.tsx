@@ -3,9 +3,12 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart, selectSubtotal } from '@/lib/cart';
+import { orderLines } from '@/lib/cartHandoff';
+import { EMPTY_ADDRESS, missingInAddress } from '@/lib/deliveryAddress';
 import { formatPrice } from '@/lib/format';
 import { prepareImageForUpload } from '@/lib/prepareImage';
 import { openSupport } from '@/lib/support/client';
+import DeliveryAddressFields from './DeliveryAddressFields';
 
 /*
  * Must match app/api/payments/manual/route.ts. Vercel refuses request bodies
@@ -41,6 +44,8 @@ interface Props {
  */
 export default function ManualPayment({ method, wallets = [], paypalEmail }: Props) {
   const items = useCart((s) => s.items);
+  /** Written in the "Order notes" box beside this form, and sent with the payment. */
+  const notes = useCart((s) => s.notes);
   const subtotal = useCart(selectSubtotal);
   const clear = useCart((s) => s.clear);
 
@@ -48,15 +53,16 @@ export default function ManualPayment({ method, wallets = [], paypalEmail }: Pro
   const [wallet, setWallet] = useState<Wallet | null>(wallets[0] ?? null);
   const [copied, setCopied] = useState(false);
   const [txReference, setTx] = useState('');
-  const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [note, setNote] = useState('');
+  const [address, setAddress] = useState(EMPTY_ADDRESS);
   const [proof, setProof] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const [error, setError] = useState('');
+  /** The required field that still needs filling in, named when they press send. */
+  const [missing, setMissing] = useState<{ field: string; message: string } | null>(null);
   /** WhatsApp link carrying everything they entered, when the order could not be saved. */
   const [handoff, setHandoff] = useState<string | null>(null);
   const [done, setDone] = useState<{ reference: string } | null>(null);
@@ -64,12 +70,14 @@ export default function ManualPayment({ method, wallets = [], paypalEmail }: Pro
 
   const isPayPal = method === 'paypal';
   const destination = isPayPal ? paypalEmail : wallet?.address;
+  // One wallet: name the coin, so nobody opens this expecting to pay in another.
+  const title = `Pay with ${isPayPal ? 'PayPal' : wallets.length === 1 ? wallets[0]!.label : 'crypto'}`;
 
   // Checked BEFORE the empty-cart guard below: submitting clears the cart,
   // so gating this on a non-empty cart would hide it the moment it applies.
   if (done) {
     return (
-      <div role="status" className="rounded-[--radius-plate] border border-line p-5 text-center">
+      <div role="status" className="rounded-plate border border-line p-5 text-center">
         <p className="font-display text-2xl text-ink">Payment submitted</p>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           Your reference is <strong className="text-ink">{done.reference}</strong>. Taking you to
@@ -125,7 +133,33 @@ export default function ManualPayment({ method, wallets = [], paypalEmail }: Pro
     }
   };
 
+  const firstMissing = () => {
+    if (txReference.trim().length < 6) {
+      const receipt = isPayPal ? 'PayPal receipt' : 'wallet';
+      return {
+        field: 'tx',
+        message: `Paste the transaction ID from your ${receipt}, so we can find your payment.`,
+      };
+    }
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+      return {
+        field: 'email',
+        message: 'Add your email address, so we can reach you about this order.',
+      };
+    }
+    return missingInAddress(address);
+  };
+
   const submit = async () => {
+    // Said out loud. The button used to stay grey until everything was filled
+    // in, with nothing to explain why it would not press.
+    const next = firstMissing();
+    setMissing(next);
+    if (next) {
+      document.getElementById(`mp-${next.field}-${method}`)?.focus();
+      return;
+    }
+
     setSending(true);
     setError('');
     setHandoff(null);
@@ -134,20 +168,12 @@ export default function ManualPayment({ method, wallets = [], paypalEmail }: Pro
     form.append('method', method);
     form.append('txReference', txReference);
     form.append('network', wallet?.network ?? '');
-    form.append('name', name);
+    form.append('name', address.name);
+    form.append('address', JSON.stringify(address));
     form.append('phone', phone);
     form.append('email', email);
-    form.append('note', note);
-    form.append(
-      'items',
-      JSON.stringify(
-        items.map((i) => ({
-          slug: i.slug,
-          variantId: typeof i.selection.variant === 'string' ? i.selection.variant : null,
-          quantity: i.quantity,
-        }))
-      )
-    );
+    form.append('note', notes);
+    form.append('items', JSON.stringify(orderLines(items)));
     if (proof) form.append('proof', proof);
 
     try {
@@ -184,7 +210,7 @@ export default function ManualPayment({ method, wallets = [], paypalEmail }: Pro
   };
 
   const field =
-    'w-full rounded-[--radius-plate] border border-subtle/25 bg-canvas px-4 py-2.5 font-body text-sm text-ink placeholder:text-subtle/60 focus:border-primary focus:outline-none';
+    'w-full rounded-plate border border-subtle/25 bg-canvas px-4 py-2.5 font-body text-sm text-ink placeholder:text-subtle/60 focus:border-primary focus:outline-none';
   const label =
     'mb-1.5 block font-body text-2xs font-semibold uppercase tracking-[0.2em] text-subtle';
 
@@ -193,18 +219,16 @@ export default function ManualPayment({ method, wallets = [], paypalEmail }: Pro
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="w-full rounded-[--radius-plate] border border-subtle/40 px-6 py-3.5 font-display text-sm uppercase tracking-wide text-ink transition-colors hover:border-primary hover:text-link"
+        className="w-full rounded-plate border border-subtle/40 px-6 py-3.5 font-display text-sm uppercase tracking-wide text-ink transition-colors hover:border-primary hover:text-link"
       >
-        {isPayPal ? 'Pay with PayPal' : 'Pay with crypto'}
+        {title}
       </button>
     );
   }
 
   return (
-    <div className="rounded-[--radius-plate] border border-line p-5">
-      <p className="font-body text-sm font-semibold text-ink">
-        {isPayPal ? 'Pay with PayPal' : 'Pay with crypto'}
-      </p>
+    <div className="rounded-plate border border-line p-4 sm:p-5">
+      <p className="font-body text-sm font-semibold text-ink">{title}</p>
       <p className="mt-1.5 text-2xs leading-relaxed text-muted">
         Send {formatPrice(subtotal)}, then paste the transaction ID below so we can confirm it.
       </p>
@@ -216,7 +240,7 @@ export default function ManualPayment({ method, wallets = [], paypalEmail }: Pro
               key={w.address}
               type="button"
               onClick={() => setWallet(w)}
-              className={`rounded-[--radius-plate] border px-3 py-1.5 font-body text-2xs font-semibold transition-colors ${
+              className={`rounded-plate border px-3 py-1.5 font-body text-2xs font-semibold transition-colors ${
                 wallet?.address === w.address
                   ? 'border-primary bg-primary/10 text-link'
                   : 'border-subtle/30 text-muted hover:border-subtle/60'
@@ -228,7 +252,7 @@ export default function ManualPayment({ method, wallets = [], paypalEmail }: Pro
         </div>
       )}
 
-      <div className="mt-4 rounded-[--radius-plate] border border-line p-4">
+      <div className="mt-4 rounded-plate border border-line p-4">
         <p className="font-body text-2xs font-semibold uppercase tracking-[0.16em] text-link">
           {isPayPal ? 'Send to this PayPal account' : `Send on ${wallet?.network} only`}
         </p>
@@ -236,7 +260,7 @@ export default function ManualPayment({ method, wallets = [], paypalEmail }: Pro
         <button
           type="button"
           onClick={copy}
-          className="mt-3 rounded-[--radius-plate] border border-subtle/40 px-4 py-2 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-ink hover:border-primary hover:text-link"
+          className="mt-3 rounded-plate border border-subtle/40 px-4 py-2 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-ink hover:border-primary hover:text-link"
         >
           {copied ? 'Copied' : isPayPal ? 'Copy address' : 'Copy wallet address'}
         </button>
@@ -247,7 +271,7 @@ export default function ManualPayment({ method, wallets = [], paypalEmail }: Pro
         </p>
       </div>
 
-      <div className="mt-5 grid gap-4">
+      <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-4">
         <div>
           <label htmlFor={`mp-tx-${method}`} className={label}>
             {isPayPal ? 'PayPal transaction ID' : 'Transaction ID / hash'}
@@ -255,37 +279,44 @@ export default function ManualPayment({ method, wallets = [], paypalEmail }: Pro
           <input
             id={`mp-tx-${method}`}
             value={txReference}
-            onChange={(e) => setTx(e.target.value)}
+            onChange={(e) => {
+              setTx(e.target.value);
+              setMissing(null);
+            }}
             placeholder={isPayPal ? 'From your PayPal receipt' : 'Paste from your wallet'}
+            aria-invalid={missing?.field === 'tx'}
+            aria-describedby={missing?.field === 'tx' ? `mp-tx-${method}-missing` : undefined}
             className={field}
           />
+          {missing?.field === 'tx' && (
+            <p id={`mp-tx-${method}-missing`} role="alert" className="mt-1.5 text-sm text-link">
+              {missing.message}
+            </p>
+          )}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor={`mp-name-${method}`} className={label}>
-              Your name
-            </label>
-            <input
-              id={`mp-name-${method}`}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className={field}
-            />
-          </div>
-          <div>
-            <label htmlFor={`mp-email-${method}`} className={label}>
-              Email
-            </label>
-            <input
-              id={`mp-email-${method}`}
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className={field}
-            />
-          </div>
+        <div>
+          <label htmlFor={`mp-email-${method}`} className={label}>
+            Email
+          </label>
+          <input
+            id={`mp-email-${method}`}
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setMissing(null);
+            }}
+            aria-invalid={missing?.field === 'email'}
+            aria-describedby={missing?.field === 'email' ? `mp-email-${method}-missing` : undefined}
+            className={field}
+          />
+          {missing?.field === 'email' && (
+            <p id={`mp-email-${method}-missing`} role="alert" className="mt-1.5 text-sm text-link">
+              {missing.message}
+            </p>
+          )}
         </div>
 
         <div>
@@ -304,6 +335,18 @@ export default function ManualPayment({ method, wallets = [], paypalEmail }: Pro
             Optional. Either your email or your phone will find this order later.
           </p>
         </div>
+
+        <DeliveryAddressFields
+          form={method}
+          value={address}
+          onChange={(next) => {
+            setAddress(next);
+            setMissing(null);
+          }}
+          problem={missing}
+          fieldClass={field}
+          labelClass={label}
+        />
 
         {/*
           A bare file input is easy to miss entirely, and this is the step that
@@ -328,21 +371,21 @@ export default function ManualPayment({ method, wallets = [], paypalEmail }: Pro
           {preparing ? (
             <div
               role="status"
-              className="rounded-[--radius-plate] border-2 border-dashed border-subtle/30 px-4 py-6 text-center text-sm text-muted"
+              className="rounded-plate border-2 border-dashed border-subtle/30 px-4 py-6 text-center text-sm text-muted"
             >
               Preparing your screenshot&hellip;
             </div>
           ) : proof ? (
-            <div className="flex items-center gap-3 rounded-[--radius-plate] border border-line p-3">
+            <div className="flex items-center gap-3 rounded-plate border border-line p-3">
               {preview ? (
                 // eslint-disable-next-line @next/next/no-img-element -- local blob: URL, not a remote asset
                 <img
                   src={preview}
                   alt=""
-                  className="h-14 w-14 shrink-0 rounded-[--radius-plate] object-cover"
+                  className="h-14 w-14 shrink-0 rounded-plate object-cover"
                 />
               ) : (
-                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-[--radius-plate] border border-line font-body text-2xs uppercase text-subtle">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-plate border border-line font-body text-2xs uppercase text-subtle">
                   PDF
                 </span>
               )}
@@ -367,7 +410,7 @@ export default function ManualPayment({ method, wallets = [], paypalEmail }: Pro
           ) : (
             <label
               htmlFor={`mp-proof-${method}`}
-              className="flex cursor-pointer flex-col items-center rounded-[--radius-plate] border-2 border-dashed border-subtle/30 px-4 py-6 text-center transition-colors hover:border-primary"
+              className="flex cursor-pointer flex-col items-center rounded-plate border-2 border-dashed border-subtle/30 px-4 py-6 text-center transition-colors hover:border-primary"
             >
               <span className="font-body text-sm font-semibold text-ink">
                 Attach your payment screenshot
@@ -377,19 +420,6 @@ export default function ManualPayment({ method, wallets = [], paypalEmail }: Pro
               </span>
             </label>
           )}
-        </div>
-
-        <div>
-          <label htmlFor={`mp-note-${method}`} className={label}>
-            Anything else?
-          </label>
-          <textarea
-            id={`mp-note-${method}`}
-            rows={2}
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            className={field}
-          />
         </div>
       </div>
 
@@ -414,7 +444,7 @@ export default function ManualPayment({ method, wallets = [], paypalEmail }: Pro
               } and the website said: "${error}"`,
             })
           }
-          className="mt-3 block w-full rounded-[--radius-plate] border border-primary px-6 py-3 text-center font-display text-sm uppercase tracking-wide text-link transition-colors hover:bg-primary/10"
+          className="mt-3 block w-full rounded-plate border border-primary px-6 py-3 text-center font-display text-sm uppercase tracking-wide text-link transition-colors hover:bg-primary/10"
         >
           Chat with support about this
         </button>
@@ -425,7 +455,7 @@ export default function ManualPayment({ method, wallets = [], paypalEmail }: Pro
           href={handoff}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 block w-full rounded-[--radius-plate] border border-primary px-6 py-3.5 text-center font-display text-sm uppercase tracking-wide text-link transition-colors hover:bg-primary/10"
+          className="mt-3 block w-full rounded-plate border border-primary px-6 py-3.5 text-center font-display text-sm uppercase tracking-wide text-link transition-colors hover:bg-primary/10"
         >
           Send my payment details on WhatsApp
         </a>
@@ -434,14 +464,15 @@ export default function ManualPayment({ method, wallets = [], paypalEmail }: Pro
       <button
         type="button"
         onClick={submit}
-        disabled={sending || preparing || txReference.trim().length < 6 || !email.includes('@')}
-        className="mt-5 w-full rounded-[--radius-plate] bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
+        disabled={sending || preparing}
+        className="mt-5 w-full rounded-plate bg-primary px-6 py-3.5 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
       >
         {sending ? 'Submitting…' : 'I have sent the payment'}
       </button>
 
       <p className="mt-3 text-2xs leading-relaxed text-muted">
-        We check every payment before starting your belt. You will get an email once it clears.{' '}
+        We check every payment by hand before we start your belt. Your order page will say
+        &ldquo;Confirmed&rdquo; once yours has cleared.{' '}
         <button
           type="button"
           onClick={() => openSupport({ topic: 'payment' })}

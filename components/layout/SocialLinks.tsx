@@ -36,7 +36,7 @@ export default function SocialLinks() {
                 target="_blank"
                 rel="noopener noreferrer me"
                 aria-label={`M.A Champions Belts on ${label}`}
-                className="grid h-10 w-10 place-items-center rounded-[--radius-plate] border border-subtle/25 text-ink transition-colors hover:border-primary hover:text-link"
+                className="grid h-10 w-10 place-items-center rounded-plate border border-subtle/25 text-ink transition-colors hover:border-primary hover:text-link"
               >
                 <Icon className="h-4.5 w-4.5" />
               </a>

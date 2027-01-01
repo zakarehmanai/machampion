@@ -16,13 +16,15 @@ yarn-error.log*
 .vercel
 *.tsbuildinfo
 next-env.d.ts
-public/sitemap*.xml
-public/robots.txt
 
 # Original camera folders. Kept locally as the source of truth for product
 # photos; the web-ready copies live in public/products/. Excluded because they
 # are large duplicates and their names contain spaces and \$ characters.
 source-photos/
+
+# The SEO and conversion reports. They hold legal-risk and business notes, and
+# this repository is public on GitHub. Remove this line once it is private.
+/SEO_*.md
 
 # Database backups (npm run backup). These hold customer names, emails, phone
 # numbers and orders, so they must never be committed. Keep them somewhere

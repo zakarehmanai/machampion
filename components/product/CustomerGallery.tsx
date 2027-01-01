@@ -47,7 +47,7 @@ export default function CustomerGallery({ photos }: Props) {
               type="button"
               onClick={() => setOpen(i)}
               aria-label={`Open customer photo ${i + 1} of ${photos.length}, from ${photo.author}`}
-              className="block aspect-square w-full overflow-hidden rounded-[--radius-plate] border border-line transition-opacity hover:opacity-85 focus:outline-none focus:ring-2 focus:ring-[--color-primary]"
+              className="block aspect-square w-full overflow-hidden rounded-plate border border-line transition-opacity hover:opacity-85 focus:outline-none focus:ring-2 focus:ring-primary"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- see Lightbox */}
               <img
@@ -73,7 +73,7 @@ export default function CustomerGallery({ photos }: Props) {
 
       {open !== null && (
         <Lightbox
-          photos={shown.map((p) => p.url)}
+          photos={shown.map((p) => ({ src: p.url, alt: `Photo of this belt taken by ${p.author}` }))}
           index={open}
           onClose={() => setOpen(null)}
           onNavigate={setOpen}

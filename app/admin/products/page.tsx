@@ -56,14 +56,14 @@ export default async function AdminProductsPage() {
       action={
         <Link
           href="/admin/products/new"
-          className="rounded-[--radius-plate] bg-primary px-5 py-3 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover"
+          className="rounded-plate bg-primary px-5 py-3 font-display text-sm uppercase tracking-wide text-on-primary transition-colors hover:bg-primary-hover"
         >
           New belt
         </Link>
       }
     >
       {health.status === 'unconfigured' && (
-        <p className="mb-6 rounded-[--radius-plate] border border-line px-5 py-4 text-sm leading-relaxed text-muted">
+        <p className="mb-6 rounded-plate border border-line px-5 py-4 text-sm leading-relaxed text-muted">
           <strong className="text-ink">Read-only.</strong> No DATABASE_URL is configured, so this
           list is coming from the JSON seed and edits cannot be saved.
         </p>
@@ -79,11 +79,11 @@ export default async function AdminProductsPage() {
           return (
             <li
               key={product.slug}
-              className="flex flex-wrap items-center gap-4 rounded-[--radius-plate] border border-line p-3 sm:flex-nowrap"
+              className="flex flex-wrap items-center gap-4 rounded-plate border border-line p-3 sm:flex-nowrap"
             >
-              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[--radius-plate] bg-surface">
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-plate bg-surface">
                 {image && (
-                  <Image src={image.src} alt="" fill sizes="64px" className="object-cover" />
+                  <Image src={image.tiny ?? image.thumb ?? image.src} alt="" fill sizes="64px" className="object-cover" />
                 )}
               </div>
 
@@ -109,13 +109,13 @@ export default async function AdminProductsPage() {
 
               <div className="flex shrink-0 flex-wrap items-center gap-2">
                 {!product.visibility.shop && (
-                  <span className="rounded-[--radius-plate] border border-subtle/40 px-2 py-1 font-body text-2xs uppercase tracking-[0.14em] text-subtle">
+                  <span className="rounded-plate border border-subtle/40 px-2 py-1 font-body text-2xs uppercase tracking-[0.14em] text-subtle">
                     Hidden
                   </span>
                 )}
                 <Link
                   href={`/admin/products/${product.slug}`}
-                  className="rounded-[--radius-plate] border border-subtle/40 px-4 py-2 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:border-primary hover:text-link"
+                  className="rounded-plate border border-subtle/40 px-4 py-2 font-body text-2xs font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:border-primary hover:text-link"
                 >
                   Edit
                 </Link>

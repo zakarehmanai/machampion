@@ -1,14 +1,16 @@
 /**
- * Belt Builder — options, state and pricing.
+ * Belt Builder: options, state and the guide price.
  *
- * Pricing note: the base price for each plate material comes from the real
- * tier floors in data/tiers.json, so the running total genuinely moves as you
- * change material. Plate count, size, engraving and artwork modifiers are all
- * zero and unconfirmed — same rule as data/variants.json. The UI says so
- * rather than implying the total is final.
+ * There is no running total. The old one added up figures nobody had confirmed
+ * and ignored plate count, size and artwork, so the number on screen was not a
+ * price of anything. What the builder shows now is a fact: what the designs in
+ * the shop start at in the chosen build. The real price is the written quote.
+ *
+ * Shared with the server, which checks a submitted design against these same
+ * lists. Keep it free of browser-only code outside the storage functions.
  */
 
-import tiersRaw from '@/data/tiers.json';
+import { formatPrice } from './format';
 
 export type SilhouetteId =
   | 'classic-oval'
@@ -18,14 +20,15 @@ export type SilhouetteId =
   | 'boxing-round'
   | 'fantasy';
 
-export type PlateMaterialId = 'brass' | 'zinc' | '24k-gold' | 'cnc';
-export type PlateCount = 1 | 3 | 5;
-/** Strap size only. Plate thickness is chosen via plateMaterial/build, not here. */
+export type BuildId = '2mm-brass' | '4mm-standard' | '4mm-cnc' | '6mm-cnc' | 'unsure';
+export type FinishId = 'gold' | 'silver' | 'two-tone';
+export type PlateCount = 1 | 3 | 5 | 7;
+/** Strap size only. Plate thickness is part of the build. */
 export type BuildSizeId = 'adult' | 'kids' | 'mini';
 export type LeatherId = 'black' | 'oxblood' | 'brown' | 'white' | 'blue' | 'red';
 export type StitchId = 'matching' | 'gold' | 'white' | 'black' | 'red';
 
-export interface Option<T extends string> {
+export interface Option<T extends string | number> {
   id: T;
   name: string;
   blurb?: string;
@@ -33,31 +36,40 @@ export interface Option<T extends string> {
 }
 
 export const SILHOUETTES: Option<SilhouetteId>[] = [
-  { id: 'classic-oval', name: 'Classic Oval', blurb: 'The traditional world-title shape' },
-  { id: 'winged', name: 'Winged', blurb: 'Flared shoulders, heavy presence' },
-  { id: 'domed-globe', name: 'Domed Globe', blurb: 'Arched crown over a globe field' },
-  { id: 'modern-faceted', name: 'Modern Faceted', blurb: 'Angular, machine-cut edges' },
-  { id: 'boxing-round', name: 'Boxing Round', blurb: 'Full circle, sanctioning-body style' },
-  { id: 'fantasy', name: 'Fantasy', blurb: 'Ornate points for league trophies' },
+  { id: 'classic-oval', name: 'Classic oval', blurb: 'The traditional title shape' },
+  { id: 'winged', name: 'Winged', blurb: 'Wide, flared shoulders' },
+  { id: 'domed-globe', name: 'Domed', blurb: 'Arched top, flat base' },
+  { id: 'modern-faceted', name: 'Modern', blurb: 'Straight, angled edges' },
+  { id: 'boxing-round', name: 'Round', blurb: 'A full circle, the boxing shape' },
+  { id: 'fantasy', name: 'Pointed', blurb: 'Ornate points for league belts' },
 ];
 
-export const PLATE_MATERIALS: Option<PlateMaterialId>[] = [
-  { id: 'brass', name: 'Brass', blurb: 'Lightweight, etched detail' },
-  { id: 'zinc', name: 'Zinc', blurb: 'Deep-etched, sharper relief' },
-  { id: '24k-gold', name: '24K Gold', blurb: 'True gold plating' },
-  { id: 'cnc', name: 'CNC / HD', blurb: 'Machine-cut from solid stock' },
+/** The names match the builds sold in the shop, which is where guide prices come from. */
+export const BUILDS: Option<BuildId>[] = [
+  { id: '2mm-brass', name: '2mm Brass', blurb: 'The lightest. Etched brass.' },
+  { id: '4mm-standard', name: '4mm Standard', blurb: 'Twice as thick, with a deeper etch.' },
+  { id: '4mm-cnc', name: '4mm CNC', blurb: 'Cut by machine from solid metal.' },
+  { id: '6mm-cnc', name: '6mm CNC', blurb: 'Machine-cut, with the deepest detail.' },
+  { id: 'unsure', name: 'Not sure yet', blurb: 'We will suggest one with your quote.' },
 ];
 
-export const PLATE_COUNTS: { id: PlateCount; name: string; blurb: string }[] = [
-  { id: 1, name: '1 plate', blurb: 'Centre plate only' },
-  { id: 3, name: '3 plates', blurb: 'Centre plus two side plates' },
-  { id: 5, name: '5 plates', blurb: 'Centre plus four side plates' },
+export const FINISHES: Option<FinishId>[] = [
+  { id: 'gold', name: 'Gold', swatch: '#c9962e' },
+  { id: 'silver', name: 'Silver', swatch: '#b9bfc4' },
+  { id: 'two-tone', name: 'Gold and silver', swatch: 'linear-gradient(135deg, #c9962e 50%, #c3c8cc 50%)' },
+];
+
+export const PLATE_COUNTS: Option<PlateCount>[] = [
+  { id: 1, name: '1 plate', blurb: 'Centre only' },
+  { id: 3, name: '3 plates', blurb: 'Centre and 2 sides' },
+  { id: 5, name: '5 plates', blurb: 'Centre and 4 sides' },
+  { id: 7, name: '7 plates', blurb: 'Centre and 6 sides' },
 ];
 
 export const BUILD_SIZES: Option<BuildSizeId>[] = [
   { id: 'adult', name: 'Adult', blurb: 'Standard adult strap' },
-  { id: 'kids', name: 'Kids', blurb: 'Scaled for children' },
-  { id: 'mini', name: 'Mini', blurb: 'Display size, not wearable' },
+  { id: 'kids', name: 'Kids', blurb: 'Made for children' },
+  { id: 'mini', name: 'Mini', blurb: 'For a shelf or desk, not for wearing' },
 ];
 
 export const LEATHERS: Option<LeatherId>[] = [
@@ -79,103 +91,113 @@ export const STITCHES: Option<StitchId>[] = [
 
 export const ENGRAVING_MAX = 24;
 
-/** Uploaded artwork. Bytes live in memory only — see saveBuild(). */
+/** What we remember about an attached file. The file itself stays in memory. */
 export interface ArtworkMeta {
   name: string;
   type: string;
   size: number;
-  /** Object URL or data URL for preview. Not persisted. */
+  /** Address of the picture in this tab. Gone after a reload. */
   previewUrl?: string;
 }
 
 export interface BuildState {
   silhouette: SilhouetteId;
-  plateMaterial: PlateMaterialId;
+  build: BuildId;
+  finish: FinishId;
   plateCount: PlateCount;
   size: BuildSizeId;
   leather: LeatherId;
   stitch: StitchId;
-  artwork: ArtworkMeta | null;
   engraving: string;
+  artwork: ArtworkMeta | null;
 }
 
 export const DEFAULT_BUILD: BuildState = {
   silhouette: 'classic-oval',
-  plateMaterial: 'zinc',
-  plateCount: 3,
+  build: '4mm-standard',
+  finish: 'gold',
+  plateCount: 5,
   size: 'adult',
   leather: 'black',
   stitch: 'matching',
-  artwork: null,
   engraving: '',
+  artwork: null,
 };
 
-/* -- Pricing ------------------------------------------------------------- */
+/* -- Guide price ---------------------------------------------------------- */
 
-interface TierRow {
-  id: string;
-  priceFloor: number;
-  confirmed: boolean;
+/** Lowest shop price of each build, by build name. Made on the server from the belts on sale. */
+export interface GuidePrices {
+  currency: string;
+  from: Record<string, number>;
 }
 
-const TIERS = tiersRaw.tiers as TierRow[];
+/** "from $270", a range while the build is undecided, or null if nothing is on sale. */
+export function guidePrice(build: BuildId, prices: GuidePrices): string | null {
+  const known = BUILDS.flatMap((b) => prices.from[b.name] ?? []);
+  if (build === 'unsure') {
+    if (known.length === 0) return null;
+    return `${formatPrice(Math.min(...known), prices.currency)} to ${formatPrice(Math.max(...known), prices.currency)}`;
+  }
+  const from = prices.from[nameOf(BUILDS, build)];
+  return from === undefined ? null : `from ${formatPrice(from, prices.currency)}`;
+}
 
-/** Builder material -> the tier whose floor sets its base price. */
-const MATERIAL_TO_TIER: Record<PlateMaterialId, string> = {
-  brass: 'brass',
-  zinc: 'zinc',
-  '24k-gold': '24k-gold',
-  cnc: 'hd-cnc-premium',
+/* -- Reading and describing a design -------------------------------------- */
+
+export const nameOf = <T extends string | number>(list: Option<T>[], id: T): string =>
+  list.find((o) => o.id === id)?.name ?? String(id);
+
+/** Builds saved before the metal and the finish became separate choices. */
+const OLD_MATERIALS: Record<string, Pick<BuildState, 'build' | 'finish'>> = {
+  brass: { build: '2mm-brass', finish: 'gold' },
+  zinc: { build: '4mm-standard', finish: 'silver' },
+  '24k-gold': { build: '4mm-standard', finish: 'gold' },
+  cnc: { build: '4mm-cnc', finish: 'gold' },
 };
-
-export function basePriceFor(material: PlateMaterialId): number {
-  const tier = TIERS.find((t) => t.id === MATERIAL_TO_TIER[material]);
-  return tier?.priceFloor ?? 0;
-}
 
 /**
- * TODO: every modifier below is 0 pending client confirmation. The mechanism
- * is live — set real values and the running total starts moving.
+ * A design from storage or from a request, with anything we do not offer
+ * replaced by the default. Without this an old or edited value reached the
+ * preview and crashed the page.
  */
-export const BUILD_MODIFIERS = {
-  plateCount: { 1: 0, 3: 0, 5: 0 } as Record<PlateCount, number>,
-  size: { adult: 0, kids: 0, mini: 0 } as Record<BuildSizeId, number>,
-  engraving: 0,
-  artwork: 0,
-  confirmed: false,
-};
+export function parseBuild(input: unknown): BuildState {
+  const raw = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>;
+  const base = { ...DEFAULT_BUILD, ...OLD_MATERIALS[String(raw.plateMaterial)] };
 
-export function computeBuildPrice(build: BuildState): number {
-  let total = basePriceFor(build.plateMaterial);
-  total += BUILD_MODIFIERS.plateCount[build.plateCount] ?? 0;
-  total += BUILD_MODIFIERS.size[build.size] ?? 0;
-  if (build.engraving.trim()) total += BUILD_MODIFIERS.engraving;
-  if (build.artwork) total += BUILD_MODIFIERS.artwork;
-  return Math.max(0, total);
+  const pick = <T extends string | number>(list: Option<T>[], value: unknown, fallback: T): T =>
+    list.find((o) => o.id === value)?.id ?? fallback;
+
+  const art = raw.artwork as Partial<ArtworkMeta> | null | undefined;
+  return {
+    silhouette: pick(SILHOUETTES, raw.silhouette, base.silhouette),
+    build: pick(BUILDS, raw.build, base.build),
+    finish: pick(FINISHES, raw.finish, base.finish),
+    plateCount: pick(PLATE_COUNTS, raw.plateCount, base.plateCount),
+    size: pick(BUILD_SIZES, raw.size, base.size),
+    leather: pick(LEATHERS, raw.leather, base.leather),
+    stitch: pick(STITCHES, raw.stitch, base.stitch),
+    engraving: typeof raw.engraving === 'string' ? raw.engraving.slice(0, ENGRAVING_MAX) : '',
+    artwork:
+      art && typeof art.name === 'string'
+        ? { name: art.name.slice(0, 120), type: String(art.type ?? ''), size: Number(art.size) || 0 }
+        : null,
+  };
 }
 
-/** True while any builder modifier or tier floor is still a draft. */
-export function buildPriceIsIndicative(): boolean {
-  return !BUILD_MODIFIERS.confirmed || TIERS.some((t) => !t.confirmed);
-}
-
-/* -- Human-readable spec -------------------------------------------------- */
-
-const nameOf = <T extends string>(list: Option<T>[], id: T) =>
-  list.find((o) => o.id === id)?.name ?? id;
-
-export function describeBuild(build: BuildState): [string, string][] {
-  const rows: [string, string][] = [
-    ['Style', nameOf(SILHOUETTES, build.silhouette)],
-    ['Plate material', nameOf(PLATE_MATERIALS, build.plateMaterial)],
-    ['Plate count', PLATE_COUNTS.find((p) => p.id === build.plateCount)?.name ?? ''],
-    ['Size', nameOf(BUILD_SIZES, build.size)],
+/** The design in words, used by the review step, the quote request and the admin panel. */
+export function describeBuild(build: BuildState): [label: string, value: string][] {
+  return [
+    ['Shape', nameOf(SILHOUETTES, build.silhouette)],
+    ['Build', nameOf(BUILDS, build.build)],
+    ['Finish', nameOf(FINISHES, build.finish)],
+    ['Plates', nameOf(PLATE_COUNTS, build.plateCount)],
+    ['Strap size', nameOf(BUILD_SIZES, build.size)],
     ['Leather', nameOf(LEATHERS, build.leather)],
     ['Stitching', nameOf(STITCHES, build.stitch)],
-    ['Artwork', build.artwork ? build.artwork.name : 'None supplied'],
-    ['Engraving', build.engraving.trim() || 'None'],
+    ['Artwork', build.artwork ? build.artwork.name : 'None attached'],
+    ['Nameplate', build.engraving.trim() || 'Blank'],
   ];
-  return rows;
 }
 
 /* -- Persistence ---------------------------------------------------------- */
@@ -183,30 +205,27 @@ export function describeBuild(build: BuildState): [string, string][] {
 const STORAGE_KEY = 'ma-build';
 
 /**
- * Saves everything EXCEPT the artwork bytes.
- *
- * A 5MB data URL would blow the ~5MB localStorage quota and throw, losing the
- * whole build. We keep the file's name/type/size so the review step can still
- * show what was attached, and tell the visitor to re-attach after a reload.
+ * Saves the design without the artwork itself. A 5MB picture would overflow
+ * the browser's storage and lose everything, so only the file's name is kept
+ * and the customer is asked to attach it again after a reload.
  */
 export function saveBuild(build: BuildState): void {
   try {
-    const { artwork, ...rest } = build;
-    const safe = {
-      ...rest,
-      artwork: artwork ? { name: artwork.name, type: artwork.type, size: artwork.size } : null,
+    const artwork = build.artwork && {
+      name: build.artwork.name,
+      type: build.artwork.type,
+      size: build.artwork.size,
     };
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(safe));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...build, artwork }));
   } catch {
-    // Storage full or unavailable — the build stays in memory, which is fine.
+    // Storage full or unavailable: the design stays in memory, which is fine.
   }
 }
 
 export function loadBuild(): BuildState | null {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    return { ...DEFAULT_BUILD, ...(JSON.parse(raw) as Partial<BuildState>) };
+    return raw ? parseBuild(JSON.parse(raw)) : null;
   } catch {
     return null;
   }

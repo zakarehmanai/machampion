@@ -123,7 +123,11 @@ const queryReviews = singleFlight(async (): Promise<Review[]> => {
   }
 });
 
-const readReviewsFromDb = unstable_cache(() => queryReviews(), ['reviews-v1'], {
+/*
+ * The cache outlives a deployment. Change the key when a deployment must not
+ * start from the reviews the previous one remembered.
+ */
+const readReviewsFromDb = unstable_cache(() => queryReviews(), ['reviews-v2'], {
   tags: [REVIEWS_CACHE_TAG],
   revalidate: 3600,
 });

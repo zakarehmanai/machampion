@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Review moderation',
-  // Belt and braces: excluded in next-sitemap.config.js too.
+  // Belt and braces: app/robots.ts blocks /admin too.
   robots: { index: false, follow: false, nocache: true },
 };
 
@@ -26,10 +26,21 @@ interface Row {
   created_at: string;
 }
 
-async function loadReviews(): Promise<AdminReview[] | null> {
+/** Null without a database. 'down' when there is one and it does not answer. */
+async function loadReviews(): Promise<AdminReview[] | null | 'down'> {
   const sql = db();
   if (!sql) return null;
 
+  try {
+    return await readReviews(sql);
+  } catch (error) {
+    // This page used to crash here, the only one in the admin panel that did.
+    console.error('[admin/reviews] could not read reviews:', error);
+    return 'down';
+  }
+}
+
+async function readReviews(sql: NonNullable<ReturnType<typeof db>>): Promise<AdminReview[]> {
   if (!(await reviewsTableExists(sql))) return [];
 
   const rows = (await sql`
@@ -63,6 +74,17 @@ export default async function AdminReviewsPage() {
     return (
       <AdminShell title="Reviews">
         <p className="text-sm text-muted">No database is configured on this deployment.</p>
+      </AdminShell>
+    );
+  }
+
+  if (reviews === 'down') {
+    return (
+      <AdminShell title="Reviews">
+        <p className="text-sm leading-relaxed text-muted">
+          Your reviews cannot be read right now. Nothing has been lost. Wait a minute and reload the
+          page.
+        </p>
       </AdminShell>
     );
   }

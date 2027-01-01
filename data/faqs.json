@@ -1,92 +1,134 @@
 {
   "meta": {
-    "note": "Answers here state only what we can stand behind. Where a business fact is missing (lead times, returns windows), the answer says how it is handled rather than inventing a number. Items with needsConfirmation:true should be rewritten with real figures once supplied — see TODO-BEFORE-LAUNCH.md.",
+    "note": "Answers state only what we can stand behind. {processing} and {delivery} are filled in from lib/site.ts, so the times here always match the product pages. Links are written as [label](/path). Items with needsConfirmation:true avoid a figure the business has not supplied yet; see SEO_REMAINING_ISSUES.md.",
     "warning": "These answers are published to customers AND emitted as FAQPage structured data to Google. Do not add an answer you cannot honour."
   },
   "faqs": [
     {
       "id": "lead-time",
-      "category": "Lead times",
-      "needsConfirmation": true,
-      "question": "How long does a championship belt take to make?",
-      "answer": "Build time depends on the tier, the number of plates and whether your artwork still needs drawing. We confirm your exact build time in writing on your quote, before you pay anything. We would rather give you a date we can hold than a generic estimate that slips."
-    },
-    {
-      "id": "rush",
-      "category": "Lead times",
-      "needsConfirmation": true,
-      "question": "Can you make a belt for a specific date?",
-      "answer": "Often, yes. Tell us the date when you send your build or enquiry and we will confirm whether it is achievable before you commit. If it is tight, we will say so rather than accept the order and miss it."
+      "category": "Ordering and delivery",
+      "needsConfirmation": false,
+      "question": "How long does a championship belt take to make and deliver?",
+      "answer": "For a design in our shop, processing takes {processing} once your payment has been checked, and delivery takes {delivery}. A custom design also needs time for the artwork, so we confirm that date in writing with your quote."
     },
     {
       "id": "shipping",
-      "category": "Shipping",
+      "category": "Ordering and delivery",
       "needsConfirmation": false,
       "question": "Where do you ship, and how much does it cost?",
-      "answer": "Shipping is free to the USA, Canada and the United Kingdom. We ship worldwide; delivery to other countries is quoted with your order so there are no surprises at the end."
+      "answer": "Shipping is free to the USA, Canada and the UK. We ship to other countries too, and quote that delivery with your order. Your country may charge import duty or tax when the belt arrives."
+    },
+    {
+      "id": "payment",
+      "category": "Ordering and delivery",
+      "needsConfirmation": false,
+      "question": "How do I pay?",
+      "answer": "You can pay by PayPal or USDT at checkout, or place your order on WhatsApp. We check each payment by hand, then start on your belt. We never ask for card details in chat or by email."
+    },
+    {
+      "id": "rush",
+      "category": "Ordering and delivery",
+      "needsConfirmation": false,
+      "question": "Can you make a belt for a specific date?",
+      "answer": "Often, yes. [Tell us the date](/contact) before you order and we will say whether it is possible. If it is too tight, we will tell you."
+    },
+    {
+      "id": "track",
+      "category": "Ordering and delivery",
+      "needsConfirmation": false,
+      "question": "How do I check on my order?",
+      "answer": "Use the reference you were given when you ordered on our [order tracking page](/track-order). If you have lost it, send us the name on the order and the date, and we will find it."
     },
     {
       "id": "sizing",
-      "category": "Sizing",
+      "category": "Choosing a belt",
       "needsConfirmation": false,
-      "question": "What size belt should I order?",
-      "answer": "Measure around your waist where the belt will actually sit, over the clothing you will wear it with. A championship belt is worn loose over the hip, so add a few inches to a trouser waist measurement. Adult, Kids and Mini sizes are available, and Mini is a display size rather than a wearable one. If you are between sizes, send us your measurement and we will set the snap positions to match."
+      "question": "What size championship belt should I order?",
+      "answer": "Adult fits most grown-ups, Kids is made for children, and Mini is a small belt for a desk or shelf that cannot be worn. The strap closes with snaps. Measure around your waist over the clothes you will wear and send us the number, and we will set the snaps to match. Our [size guide](/blog/championship-belt-size-guide) shows how."
     },
     {
-      "id": "custom-process",
-      "category": "Custom process",
+      "id": "which-build",
+      "category": "Choosing a belt",
       "needsConfirmation": false,
-      "question": "How does ordering a custom belt work?",
-      "answer": "Start in the Belt Builder: choose your silhouette, plates, leather and engraving, and upload artwork if you have it. Send it to us and we work the design up into plate artwork. You review and confirm the design, then we machine, plate and assemble the belt by hand and ship it to you."
+      "question": "Which build should I choose: 2mm, 4mm or 6mm?",
+      "answer": "2mm brass is the lightest and costs the least, so it suits gifts, costumes and children. 4mm is heavier, with deeper detail. 6mm CNC has the deepest detail of our four standard builds and suits collectors and display cases. See the [prices for each build](/pricing) or read [2mm, 4mm and 6mm compared](/blog/2mm-vs-4mm-vs-6mm-championship-belts)."
     },
     {
-      "id": "no-artwork",
-      "category": "Custom process",
+      "id": "weight",
+      "category": "Choosing a belt",
+      "needsConfirmation": true,
+      "question": "How heavy is a championship belt?",
+      "answer": "It depends on the thickness, the size of the plates and how many there are. We do not print one figure, because it would be wrong for most of our belts. Ask us about the one you like and we will tell you."
+    },
+    {
+      "id": "engraving",
+      "category": "Choosing a belt",
       "needsConfirmation": false,
-      "question": "What if I do not have artwork ready?",
-      "answer": "That is normal. Send a description, a photo, a logo file or a rough sketch on paper and our team will draw the plates from it. Most of what we build starts as an idea rather than a finished file."
+      "question": "Can you put a name on the belt?",
+      "answer": "Yes. Every belt in the shop has a box for an engraving of up to 24 characters, and it is included in the price. For longer wording, or your own logo, ask for a [custom belt](/custom)."
     },
     {
       "id": "materials",
       "category": "Materials",
       "needsConfirmation": false,
       "question": "What is the difference between brass, zinc and CNC plates?",
-      "answer": "Brass is the lightest and most affordable, and takes a standard etch. Zinc is die-cast and holds a much deeper etch, so the relief and shadow detail are noticeably sharper — this is where most replica work sits. CNC plates are machined from solid stock rather than cast, which produces the deepest and crispest detail we can make, and the most weight. The metal is the single biggest factor in how a belt looks in person."
+      "answer": "Brass is etched into a thin sheet, so it is light and costs the least. Zinc is cast and holds a deeper etch, so the design stands out more. CNC plates are cut by machine from solid metal, which gives the crispest edges and the most weight. We [compare the three here](/blog/choosing-a-championship-belt-plate-material)."
     },
     {
       "id": "gold-plating",
       "category": "Materials",
       "needsConfirmation": false,
-      "question": "Is the 24k gold plating real gold?",
-      "answer": "Yes. It is genuine 24k gold plating applied over a polished nickel base, not a yellow lacquer or paint. Plating over a polished base is what gives the finish its depth — a plated belt over an unpolished base looks flat and dulls faster."
+      "question": "Is the 24K gold real?",
+      "answer": "Yes. It is real 24K gold, plated over a polished nickel base. It is a thin layer, not solid gold. Look at the Finish line on a belt’s page to see whether that belt is gold-plated. More in [are championship belts real gold?](/blog/are-championship-belts-real-gold)"
     },
     {
       "id": "leather",
       "category": "Materials",
       "needsConfirmation": false,
       "question": "Is the strap real leather?",
-      "answer": "Our cowhide straps are genuine full-grain leather, and our premium builds use a sealed, painted edge rather than a raw cut edge. Entry-tier belts use genuine leather. We will always tell you which one you are getting before you order."
+      "answer": "Yes, real leather and not vinyl. Our premium builds use cowhide with a sealed, painted edge. The Strap line on each belt’s page says which leather that belt has."
     },
     {
-      "id": "payment",
-      "category": "Payment",
-      "needsConfirmation": true,
-      "question": "How do I pay?",
-      "answer": "Orders are arranged directly with us rather than checked out on the website. You will receive a written quote with the final price and payment details before anything is made. We do not currently take card payments on the site."
+      "id": "care",
+      "category": "Materials",
+      "needsConfirmation": false,
+      "question": "How do I clean a championship belt?",
+      "answer": "Wipe the plates with a soft, dry cloth and keep the belt somewhere dry. Do not use metal polish on gold plating, because it rubs the gold off. Our [cleaning guide](/blog/how-to-clean-a-championship-belt) covers the strap too."
     },
     {
-      "id": "returns",
-      "category": "Returns",
-      "needsConfirmation": true,
-      "question": "Can I return a belt?",
-      "answer": "Custom and engraved belts are made to order, so they are treated differently from stock items. Our refund policy sets out exactly what applies to each; please read it before ordering, and ask us if anything is unclear."
+      "id": "custom-process",
+      "category": "Custom belts",
+      "needsConfirmation": false,
+      "question": "How does ordering a custom belt work?",
+      "answer": "[Design it on screen](/build) or send us your artwork. We reply with a written price and draw the plates. You check the design, and only after you approve it do we make the belt."
+    },
+    {
+      "id": "no-artwork",
+      "category": "Custom belts",
+      "needsConfirmation": false,
+      "question": "What if I do not have artwork ready?",
+      "answer": "That is normal. Send a description, a photo or a rough sketch on paper, and we will draw the plates from it."
     },
     {
       "id": "bulk",
-      "category": "Custom process",
+      "category": "Custom belts",
       "needsConfirmation": false,
-      "question": "Do you make belts for leagues, gyms and corporate awards?",
-      "answer": "Yes. Fantasy leagues, boxing and MMA gyms, wrestling promotions, corporate recognition awards and one-off gifts are a large part of what we build. Tell us how many you need and when, and we will quote it."
+      "question": "Do you make belts for leagues, gyms and companies?",
+      "answer": "Yes. We make belts for [fantasy leagues](/blog/fantasy-football-championship-belt-guide), [boxing and MMA gyms](/blog/boxing-and-mma-championship-belts-for-promotions), wrestling promotions and company awards. Tell us how many you need and when, and we will quote them together."
+    },
+    {
+      "id": "returns",
+      "category": "Returns and warranty",
+      "needsConfirmation": true,
+      "question": "Can I return a belt?",
+      "answer": "Belts that are engraved or made from your own design are treated differently from stock items. Our [refund policy](/policies/refund) says what applies to each. Please read it before you order, and ask us if anything is unclear."
+    },
+    {
+      "id": "fault",
+      "category": "Returns and warranty",
+      "needsConfirmation": false,
+      "question": "What if my belt arrives with a fault?",
+      "answer": "Send us photos. If a plate, the plating or the strap has a manufacturing fault, we will arrange a replacement or an exchange under our warranty."
     }
   ]
 }

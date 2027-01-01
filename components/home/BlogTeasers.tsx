@@ -1,64 +1,37 @@
-import Image from 'next/image';
 import Link from 'next/link';
+import PostCard from '@/components/blog/PostCard';
 import SectionHeading from '@/components/ui/SectionHeading';
 import { getPosts } from '@/lib/blog';
 
 /**
- * Latest three posts. Renders nothing while the blog is empty — an empty
- * "from the blog" strip on a homepage reads as an unfinished site.
+ * Three buying guides. Renders nothing while there are none: an empty strip on
+ * a homepage reads as an unfinished site.
  */
 export default async function BlogTeasers() {
   const posts = await getPosts(3);
   if (posts.length === 0) return null;
 
   return (
-    <section className="border-t border-line py-16 sm:py-20" aria-labelledby="blog-title">
+    <section className="border-t border-line py-14 sm:py-20" aria-labelledby="blog-title">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionHeading
-          eyebrow="Journal"
-          title="From the workshop"
+          title="Before you buy"
           titleId="blog-title"
+          intro="Plain answers on price, plate thickness and gold plating."
           action={
             <Link
               href="/blog"
-              className="font-body text-xs font-semibold uppercase tracking-[0.16em] text-link transition-colors hover:text-link-hover"
+              className="text-sm font-semibold text-link transition-colors hover:text-link-hover"
             >
-              All posts →
+              All belt guides →
             </Link>
           }
         />
 
-        <ul className="mt-12 grid gap-6 md:grid-cols-3">
+        <ul className="mt-9 grid gap-8 md:grid-cols-3 md:gap-6">
           {posts.map((post) => (
             <li key={post.slug}>
-              <Link href={`/blog/${post.slug}`} className="group block">
-                {post.cover && (
-                  <div className="border-plate relative aspect-[16/10] overflow-hidden rounded-[--radius-plate] bg-surface">
-                    <Image
-                      src={post.cover.src}
-                      alt={post.cover.alt}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                    />
-                  </div>
-                )}
-                <p className="mt-4 text-2xs uppercase tracking-[0.16em] text-subtle">
-                  <time dateTime={post.date}>
-                    {new Date(post.date).toLocaleDateString('en-GB', {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                    })}
-                  </time>
-                  {' · '}
-                  {post.readingMinutes} min read
-                </p>
-                <h3 className="mt-2 font-body text-base font-semibold leading-snug text-ink transition-colors group-hover:text-link-hover">
-                  {post.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{post.excerpt}</p>
-              </Link>
+              <PostCard post={post} />
             </li>
           ))}
         </ul>
