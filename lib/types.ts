@@ -198,9 +198,6 @@ export interface MaterialTier {
   slug: string;
   order: number;
   priceFloor: number;
-  competitorFloor: number;
-  undercutPct: number;
-  anchoredToRealProduct?: string;
   blurb: string;
   specBullets: string[];
   compare: TierCompare;

@@ -3,7 +3,8 @@
  * footer so the three can never drift apart.
  */
 
-import { LEAGUE_COLLECTIONS } from './tiers';
+// From ./leagues and not ./tiers: the menus run in the browser, and ./tiers would bring the whole tier table along.
+import { LEAGUE_COLLECTIONS } from './leagues';
 
 export interface NavLink {
   label: string;

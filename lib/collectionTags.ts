@@ -1,5 +1,5 @@
 import tiersRaw from '@/data/tiers.json';
-import { LEAGUE_COLLECTIONS } from './tiers';
+import { LEAGUE_COLLECTIONS } from './leagues';
 
 /**
  * The only values a product's `collections` may contain.

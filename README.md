@@ -17,13 +17,20 @@ npm run dev          # http://localhost:3000
 | Script | What it does |
 | --- | --- |
 | `npm run dev` | Dev server |
-| `npm run build` | Production build (also generates sitemap + robots) |
+| `npm run build` | Production build |
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | All tests: prices, catalogue, orders, backup, support chat |
 | `npm run blur` | Regenerate blur placeholders for product images |
+| `npm run thumbs` | Make the small copies of product photos used on cards and photo strips |
 | `npm run migrate` | Create database tables and seed products from JSON |
-| `npm run test:pricing` | 28 assertions on variant pricing, discounts and tampering |
+| `npm run backup` | Save the database to `backups/` (git-ignored) |
+| `npm run restore -- <file>` | Put back what is missing, from a backup. Never overwrites |
+| `npm run apply-copy` | Write the reviewed belt texts into the database. Only lists the changes unless `-- --apply` is added; `-- --undo <file>` puts the old texts back |
+
+`migrate`, `backup`, `restore`, `thumbs` and `apply-copy` read `.env.local`, so they
+work on the database named there. If that is the live one, they work on the live one.
 
 ---
 
@@ -35,13 +42,13 @@ everything from `/admin` without touching code.
 
 | Area | Where |
 | --- | --- |
-| Storefront | 17 belts, four build options each, cart, wishlist, fuzzy search |
-| Belt Builder | `/build` — six-step visual configurator, live price, quote submission |
-| Payments | Crypto (live) · PayPal (needs credentials) · WhatsApp handoff |
-| Orders | Captured before every handoff, statuses, courier tracking |
+| Storefront | 81 belts (January 2027) with up to seven builds each, collections with filters, cart, wishlist, search |
+| Belt Builder | `/build` — five steps, guide price, artwork upload, request saved for the admin panel |
+| Payments | PayPal and USDT sent by hand and confirmed in the admin panel · automatic PayPal once credentials are set · WhatsApp handoff |
+| Orders | Captured before every handoff with all choices and the delivery address, statuses, courier tracking |
 | Customer accounts | Google sign-in, order history. Checkout never requires one |
-| Admin | `/admin` — dashboard, products, orders, reviews |
-| Content | Pricing table, FAQs, about, MDX blog, policy pages |
+| Admin | `/admin` — dashboard, products, orders, reviews, support chat |
+| Content | Pricing, FAQs, about, 12 guides (MDX), policy pages |
 
 ### Services it depends on
 
@@ -100,10 +107,10 @@ snapshot — including a deleted belt.
 
 ## Project status
 
-Live at **https://www.mawrestlingbelts.com**. `site.url` in `lib/site.ts` and
-`siteUrl` in `next-sitemap.config.js` both read `SITE_URL` first and fall back
-to that domain — they feed every canonical URL, the sitemap and structured
-data, so they must always match the domain actually served.
+Live at **https://www.mawrestlingbelts.com**. `site.url` in `lib/site.ts` reads
+`SITE_URL` first and falls back to that domain. It feeds every canonical URL,
+`app/sitemap.ts`, `app/robots.ts` and the structured data, so it must always
+match the domain actually served.
 
 Before this site can take real orders, see **[TODO-BEFORE-LAUNCH.md](TODO-BEFORE-LAUNCH.md)** —
 it lists every business fact, price and asset that is still missing. Nothing in
@@ -116,7 +123,9 @@ Image gaps and trademark decisions are tracked in
 
 ## Adding a product
 
-Products live in `data/products.json`. Add an object to the `products` array:
+On the live site, belts are added in `/admin/products` and stored in the database.
+`data/products.json` is the seed for a new database and the fallback without one.
+To change the seed, add an object to the `products` array:
 
 ```jsonc
 {
@@ -151,7 +160,9 @@ Then:
 1. Drop the images in `public/products/` using **kebab-case** filenames.
 2. Run `npm run blur` — this writes a `blurDataURL` into each image entry.
    Skip it and the product ships without a blur placeholder.
-3. Write **real** `alt` text. It is not optional and it is not decorative.
+3. Run `npm run thumbs` once the product is in the database. Skip it and cards load
+   the full-size photo. Photos uploaded in the admin panel get their small copy there.
+4. Write **real** `alt` text. It is not optional and it is not decorative.
 
 ### Pricing: compare-at and discounts
 
@@ -177,8 +188,8 @@ will happily display whatever you enter — the restraint has to come from you.
 
 ### Pricing: the build ladder
 
-Every belt is sold in four builds. This is the live ladder, applied to all
-products (`meta.buildLadder` in `data/products.json`):
+Most belts are sold in these four builds (`meta.buildLadder` in
+`data/products.json`). The live prices of each belt are set in the admin panel:
 
 | Build | Price | Compare-at |
 | --- | --- | --- |
@@ -258,8 +269,8 @@ To replace any image:
 3. Run `npm run blur`.
 4. Delete the row from `PLACEHOLDER-IMAGES.md`.
 
-For the homepage hero, set `HERO_IMAGE` in `components/home/Hero.tsx` — it
-switches from the typographic plinth to a photographic one automatically.
+For the homepage hero, run `node scripts/make-brand-images.mjs <photo>` and update
+the `HERO` block in `components/home/Hero.tsx`.
 
 ---
 
@@ -270,17 +281,29 @@ app/               Routes (App Router)
 components/
   layout/          Header, footer, nav, announcement bar
   home/            Homepage sections
-  product/         Product card
+  product/         Product card, belt page, size guide
+  collection/      Collection pages and filters
+  builder/         Belt builder
+  cart/            Cart panel, cart page, payment forms
+  support/         Support chat
+  admin/           Back office
+  seo/             Structured data
   ui/              Shared primitives
 lib/
   products.ts      ← data access boundary
-  tiers.ts         Material tiers + sport collections
-  reviews.ts       Reviews (empty by design)
-  blog.ts          Blog (MDX in Phase 4)
+  card.ts          The few fields a product card needs
+  thumbs.ts        Small copies of product photos
+  specs.ts         Specification table, leaves out what is not known
+  productSeo.ts    Titles and descriptions of belt pages
+  collectionContent.ts  Introductions, advice and questions per collection
+  tiers.ts         Material tiers
+  leagues.ts       Sport collections
+  reviews.ts       Reviews
+  blog.ts          Guides (content/blog/*.mdx)
   site.ts          Business facts — nulls until confirmed
   types.ts         Domain types
-data/              JSON source of truth
-scripts/           Build-time tooling
+data/              JSON seed and fixed lists
+scripts/           Tests, backup and photo tooling
 ```
 
 ### Swapping the data source
@@ -295,18 +318,18 @@ moving to Shopify Storefront or Sanity touches only the function bodies:
 
 No component, page or call site changes.
 
-## Reviews database (Neon Postgres)
+## Database (Neon Postgres)
 
-Reviews are the only part of the site backed by a database. Everything else is
-static JSON.
+Products, orders, customers, reviews and chats are in one database. Without it the
+site falls back to the JSON seed.
 
 **Setup, once:**
 
 1. Copy `.env.example` to `.env.local` and paste your `DATABASE_URL` from the
    Vercel Storage tab (the `.env.local` quickstart snippet).
-2. Create the table:
+2. Create the tables:
    ```bash
-   node --env-file=.env.local scripts/migrate.mjs
+   npm run migrate
    ```
    Safe to re-run — it drops nothing.
 3. Add the same `DATABASE_URL` to your Vercel project's environment variables.
@@ -348,20 +371,19 @@ All JSON-LD is built in `lib/seo.ts` and rendered through
 defined once, so the markup cannot drift from the visible page (drift is what
 gets rich results suppressed).
 
-Emitted: `Organization` and `WebSite` site-wide, plus `BreadcrumbList` on
-product, collection, blog and FAQ pages, `Product` on product pages, `FAQPage`
-on `/faqs`, and `BlogPosting` on posts.
+Emitted: `Organization` and `WebSite` site-wide, `BreadcrumbList` on every page
+below the home page, `Product` on product pages, `FAQPage` where questions and
+answers are visible, and `BlogPosting` on guides.
 
-`aggregateRating` is emitted **only** when a product has real reviews. Never
+`aggregateRating` and `review` are emitted **only** when a product has real reviews. Never
 change this to a default value — Google issues manual actions for ratings that
 do not match visible content, and fabricated reviews are unlawful in the US,
 UK and EU.
 
-Social share images are generated at build time by `app/opengraph-image.tsx`
-using `next/og`. Note that Satori (which renders them) is not a browser: SVG
-`<text>` is unsupported, and any glyph outside the bundled font triggers a
-network font fetch that fails the build. Keep to plain HTML elements and
-common characters.
+Share pictures: a belt page uses the belt's first photo, a guide its cover, and
+every other page `public/share-card.jpg` (made by `scripts/make-brand-images.mjs`).
+Titles, descriptions and share pictures of a page go through `pageMeta()` in
+`lib/seoMeta.ts`.
 
 ### Design tokens
 

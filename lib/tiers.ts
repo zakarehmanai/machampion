@@ -1,10 +1,12 @@
 /**
  * Material tier access. Same boundary rules as `lib/products.ts`.
  *
- * NOTE: every tier currently has `confirmed: false`. The price floors are a
- * draft derived from competitor pricing (see data/tiers.json `meta`) and are
- * NOT client-supplied business facts. `hasUnconfirmedPricing()` exists so the
- * UI can mark them honestly rather than presenting drafts as final.
+ * NOTE: a tier with `confirmed: false` has a draft price floor (see `meta` in
+ * data/tiers.json), not a client-supplied business fact. `hasUnconfirmedPricing()`
+ * exists so the UI can mark them honestly rather than presenting drafts as final.
+ *
+ * Browser code that only needs the sports list imports ./leagues instead, so
+ * the tier table is not sent to every visitor.
  */
 
 import raw from '@/data/tiers.json';

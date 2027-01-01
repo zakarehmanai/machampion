@@ -20,9 +20,7 @@ You confirmed you have these. Send the values and I'll wire them in one pass.
 | `leadTimes.customBuildDays` | `/build`, `/custom`, FAQs | Message omitted from rotation |
 | `leadTimes.shippingDays` | Shipping policy, product pages | Omitted |
 | `social.*` | Footer social row | Row omitted |
-| `url` | Canonicals, sitemap, OG tags | **Placeholder domain in use** — `machampionsbelts.com` |
-
-> `url` also appears in `next-sitemap.config.js`. Change both together, or set `SITE_URL`.
+| `url` | Canonicals, sitemap, OG tags | Done: `www.mawrestlingbelts.com` |
 
 ---
 
