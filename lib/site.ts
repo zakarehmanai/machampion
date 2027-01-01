@@ -168,18 +168,18 @@ export const site: SiteConfig = {
   },
 
   /*
-   * Supplied by the client. Tracking parameters (mibextid, igsh, utm_source,
-   * _r, _t) have been stripped — they are per-share analytics tokens, not part
-   * of the address, and publishing them leaks how the link was obtained.
+   * Supplied by the SEO team 2027-01-01, replacing the original accounts.
+   * Feeds the footer icons and the Organization `sameAs` structured data.
    *
-   * NOTE: `facebook` points at the M.A Championship Belts GROUP. The client
-   * also sent a personal Facebook profile ("Muhammad Ali"); that is
-   * deliberately NOT published here — see TODO-BEFORE-LAUNCH.md.
+   * When changing these, strip tracking parameters (mibextid, igsh,
+   * utm_source, _r, _t) — they are per-share analytics tokens, not part of the
+   * address, and publishing them leaks how the link was obtained.
    */
   social: {
-    instagram: 'https://www.instagram.com/m.a_championship_belt',
-    facebook: 'https://www.facebook.com/share/g/1BymFimgkH/',
-    tiktok: 'https://www.tiktok.com/@m.achampionshipbelts',
+    // "wrestlings" with an s is how the handle was supplied, not a slip here.
+    instagram: 'https://www.instagram.com/mawrestlingsbelts/',
+    facebook: 'https://www.facebook.com/mawrestlingbelts/',
+    tiktok: 'https://www.tiktok.com/@ma.wrestling.belt',
     youtube: null, // TODO
   },
 

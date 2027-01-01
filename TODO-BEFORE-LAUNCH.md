@@ -188,25 +188,15 @@ Shift, Total Blocking Time, and interaction testing at each breakpoint. Run
 Layout-shift risk is concentrated in the announcement bar (rotating text) and
 the hero. Both have fixed heights, but that is reasoning, not measurement.
 
-## 4c-bis. Social links — two things to confirm
+## 4c-bis. Social links
 
-**Live now:** Instagram (`m.a_championship_belt`), TikTok
-(`m.achampionshipbelts`), and the Facebook **Group** "M.A Championship Belts".
-Tracking parameters were stripped from all three.
+**Live now** (supplied by the SEO team 2027-01-01, replacing the original
+accounts): Instagram `mawrestlingsbelts`, the Facebook Page `mawrestlingbelts`
+and TikTok `ma.wrestling.belt`. Set in `social` in `lib/site.ts`.
 
-**1. A personal Facebook profile was supplied and is NOT published.**
-One of the links sent resolves to a personal profile ("Muhammad Ali"), not a
-business page. It is deliberately left out of `lib/site.ts`: a business
-footer linking a personal account exposes family photos and friend lists to
-customers, and it is not what buyers expect from "Facebook". Say the word and
-it goes in — but consider a Facebook **Page** instead.
-
-**2. The Facebook link is a Group, not a Page.**
-Groups are fine, but they behave differently: customers must request to join
-before they can see anything, so a cold visitor clicking your footer may hit a
-wall. A public Page would convert better. The URL is also a `/share/g/` link
-rather than a canonical `/groups/<id>` one — those are stable, but the
-canonical form is safer long-term.
+A personal Facebook profile was supplied early on and is deliberately NOT
+published: a business footer linking a personal account exposes family photos
+and friend lists to customers.
 
 ## 4d. Newsletter signups are NOT being stored
 
